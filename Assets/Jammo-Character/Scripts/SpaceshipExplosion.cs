@@ -1550,7 +1550,8 @@ public class SpaceshipOverdriveVFX : MonoBehaviour
         mainC.startSize = new ParticleSystem.MinMaxCurve(34f, 46f);
         mainC.startColor = new Color(0.28f, 0.98f, 1.0f, 0.98f);
         mainC.maxParticles = 6;
-        ignitionCyanRingPS.emission.rateOverTime = 0f;
+        var emC = ignitionCyanRingPS.emission;
+        emC.rateOverTime = 0f;
 
         var solC = ignitionCyanRingPS.sizeOverLifetime;
         solC.enabled = true;
@@ -1587,7 +1588,8 @@ public class SpaceshipOverdriveVFX : MonoBehaviour
         mainP.startSize = new ParticleSystem.MinMaxCurve(26f, 36f);
         mainP.startColor = new Color(1.0f, 0.28f, 0.82f, 0.95f);
         mainP.maxParticles = 6;
-        ignitionPinkRingPS.emission.rateOverTime = 0f;
+        var emP = ignitionPinkRingPS.emission;
+        emP.rateOverTime = 0f;
 
         var solP = ignitionPinkRingPS.sizeOverLifetime;
         solP.enabled = true;
@@ -1627,7 +1629,8 @@ public class SpaceshipOverdriveVFX : MonoBehaviour
             new Color(1.0f, 0.30f, 0.82f, 1f)
         );
         mainS.maxParticles = 60;
-        ignitionSparksPS.emission.rateOverTime = 0f;
+        var emS = ignitionSparksPS.emission;
+        emS.rateOverTime = 0f;
 
         var shapeS = ignitionSparksPS.shape;
         shapeS.enabled = true;
