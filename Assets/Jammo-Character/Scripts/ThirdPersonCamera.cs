@@ -56,8 +56,10 @@ public class ThirdPersonCamera : MonoBehaviour
     public Vector3 fpsWeaponLocalEuler = new Vector3(1.5f, -3.5f, 0f);
     public float fpsWeaponScale = 0.72f;
     public float fpsWeaponFireRate = 6.5f;
-    [Tooltip("Exact local-space barrel muzzle offset on the weapon model (FBX bore tip).")]
+    [Tooltip("Exact local-space barrel muzzle offset on the weapon model (editable live in Play Mode).")]
     public Vector3 fpsMuzzleLocalOffset = new Vector3(0f, 0.016f, 0.50f);
+    [Tooltip("Optional custom Transform to override the 1st-person muzzle spawn point directly.")]
+    public Transform fpsCustomMuzzlePoint;
     public float fpsWeaponDamage = 18f;
     public float fpsWeaponRange = 160f;
 
@@ -741,20 +743,7 @@ public class ThirdPersonCamera : MonoBehaviour
                 fpsMuzzlePoint = muzzleObj.transform;
             }
 
-            Vector3 localMuzzle = fpsMuzzleLocalOffset;
-            MeshFilter mf = fpsWeaponInstance.GetComponentInChildren<MeshFilter>();
-            if (mf != null && mf.sharedMesh != null)
-            {
-                Bounds b = mf.sharedMesh.bounds;
-                if (b.max.z > 0.15f)
-                {
-                    localMuzzle = new Vector3(
-                        fpsMuzzleLocalOffset.x,
-                        fpsMuzzleLocalOffset.y,
-                        Mathf.Max(fpsMuzzleLocalOffset.z, b.max.z + 0.015f));
-                }
-            }
-            fpsMuzzlePoint.localPosition = localMuzzle;
+            fpsMuzzlePoint.localPosition = fpsMuzzleLocalOffset;
             fpsMuzzlePoint.localRotation = Quaternion.identity;
         }
 
@@ -807,6 +796,12 @@ public class ThirdPersonCamera : MonoBehaviour
         fpsWeaponHolder.localPosition = fpsWeaponLocalOffset + weaponSwayOffset + bobVec + new Vector3(0f, 0f, weaponRecoilZ);
         fpsWeaponHolder.localRotation = Quaternion.Euler(fpsWeaponLocalEuler.x + weaponRecoilPitch, fpsWeaponLocalEuler.y, fpsWeaponLocalEuler.z - currentStrafeRoll * 0.6f);
 
+        // Sync live Inspector edits to fpsMuzzleLocalOffset immediately in Play Mode
+        if (fpsMuzzlePoint != null && fpsMuzzlePoint.localPosition != fpsMuzzleLocalOffset)
+        {
+            fpsMuzzlePoint.localPosition = fpsMuzzleLocalOffset;
+        }
+
         // 2. Fire Input & Alien Laser Beam (Left Click / Gamepad RB while cursor locked)
         bool fireHeld =
             (Mouse.current != null && Cursor.lockState == CursorLockMode.Locked && Mouse.current.leftButton.isPressed) ||
@@ -816,8 +811,12 @@ public class ThirdPersonCamera : MonoBehaviour
         {
             nextFpsFireTime = Time.time + (1f / Mathf.Max(0.5f, fpsWeaponFireRate));
 
-            Vector3 muzzleWorld = fpsMuzzlePoint != null
-                ? fpsMuzzlePoint.position
+            Transform activeMuzzleTransform = (fpsCustomMuzzlePoint != null && fpsCustomMuzzlePoint.gameObject.activeInHierarchy)
+                ? fpsCustomMuzzlePoint
+                : fpsMuzzlePoint;
+
+            Vector3 muzzleWorld = activeMuzzleTransform != null
+                ? activeMuzzleTransform.position
                 : fpsWeaponHolder.TransformPoint(fpsMuzzleLocalOffset * fpsWeaponScale);
 
             Vector3 camOrigin = transform.position;
@@ -880,7 +879,7 @@ public class ThirdPersonCamera : MonoBehaviour
                 }
             }
 
-            AlienLaserBeamVFX.SpawnBeam(fpsMuzzlePoint, muzzleWorld, aimPoint, hitNormal, hasHit);
+            AlienLaserBeamVFX.SpawnBeam(activeMuzzleTransform, muzzleWorld, aimPoint, hitNormal, hasHit);
             if (fpsMuzzleFlashVfx != null) fpsMuzzleFlashVfx.TriggerFlash();
             fpsMuzzleFlashTimer = 0.07f;
 

@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using TMPro;
 
 /// <summary>
 /// Spaceship Flight Controller, Weapon System (RB), Dynamic Lighting Rig & Health Bar HUD.
@@ -21,7 +22,7 @@ public class SpaceshipController : MonoBehaviour
 {
     public static SpaceshipController Instance { get; private set; }
 
-    [Header("Mode Switching")]
+    [Header("Mode Switching & Station Teleport")]
     [Tooltip("Whether the player is currently piloting the spaceship.")]
     public bool isPiloting = false;
     [Tooltip("Reference to player character (auto-assigned if null).")]
@@ -30,6 +31,16 @@ public class SpaceshipController : MonoBehaviour
     public ThirdPersonCamera thirdPersonCamera;
     [Tooltip("Show on-screen flight HUD.")]
     public bool showFlightHUD = true;
+
+    [Header("Station Teleport & Docking Points")]
+    [Tooltip("Custom Transform for teleporting character back to station. If null, automatically uses player's starting position.")]
+    public Transform stationTeleportTransform;
+    [Tooltip("Recorded character spawn position in station.")]
+    public Vector3 stationCharacterSpawnPosition = new Vector3(3.2f, -0.08f, 0f);
+    public Quaternion stationCharacterSpawnRotation = Quaternion.identity;
+    [Tooltip("Recorded spaceship dock position at station.")]
+    public Vector3 spaceshipHangarDockPosition = new Vector3(-18.31f, 1.74f, 0f);
+    public Quaternion spaceshipHangarDockRotation = Quaternion.identity;
 
     [Header("Weapon & Target Lock-On System (RB = Fire, LB / Tab = Lock Enemy)")]
     [Tooltip("Rate of fire in shots per second when holding RB.")]
@@ -73,6 +84,14 @@ public class SpaceshipController : MonoBehaviour
     [Tooltip("Passive drag in space when releasing throttle.")]
     public float passiveSpaceDrag = 4.5f;
 
+    [Header("Afterburner Overdrive (R3 / C Key)")]
+    [Tooltip("Duration of Afterburner Overdrive surge in seconds.")]
+    public float overdriveDuration = 2.4f;
+    [Tooltip("Cooldown before Overdrive can be triggered again in seconds.")]
+    public float overdriveCooldown = 7.5f;
+    [Tooltip("Top speed multiplier while Afterburner Overdrive is active.")]
+    public float overdriveSpeedMultiplier = 1.85f;
+
     [Header("Flight Maneuvering & Banking")]
     [Tooltip("Pitch speed in degrees per second.")]
     public float pitchSpeed = 78f;
@@ -95,6 +114,46 @@ public class SpaceshipController : MonoBehaviour
     public bool alignToCameraWhenThrusting = true;
     [Tooltip("Camera alignment strength.")]
     public float cameraAlignStrength = 1.6f;
+
+    [Header("Asteroid Spherical Gravity (Orbital Flight)")]
+    [Tooltip("Enable spherical gravity pull and horizon curvature alignment around the asteroid.")]
+    public bool enableAsteroidGravity = true;
+    [Tooltip("Gentle radial gravity pull strength toward the asteroid center.")]
+    public float gravityPullStrength = 6.5f;
+    [Tooltip("Roll-horizon alignment speed (deg/sec) to match the asteroid surface normal.")]
+    public float gravityAlignSpeed = 55f;
+    [Tooltip("Minimum safe altitude cushion above the asteroid surface (only used when explodeOnAsteroidImpact is false).")]
+    public float minAltitudeAboveAsteroid = 14f;
+
+    [Header("Asteroid Collision & Crash Explosion")]
+    [Tooltip("Explode the spaceship immediately if it collides with the asteroid MeshCollider.")]
+    public bool explodeOnAsteroidImpact = true;
+    [Tooltip("Swept collision sphere radius of the player ship hull against the asteroid rock.")]
+    public float asteroidImpactRadius = 2.6f;
+    [Tooltip("Brief grace period right after launching from the hangar so takeoff never falsely explodes.")]
+    public float launchImpactGraceSeconds = 1.4f;
+
+    [Header("Power Terminal Ship Upgrades (Lv1 - Lv5)")]
+    public int blasterDamageLevel = 1;
+    public int fireRateLevel = 1;
+    public int hullShieldLevel = 1;
+    public int thrusterSpeedLevel = 1;
+    public const int MaxUpgradeLevel = 5;
+
+    public enum ShipUpgradeType
+    {
+        BlasterDamage,
+        FireRate,
+        HullShield,
+        ThrusterSpeed
+    }
+
+    private bool baseStatsRecorded = false;
+    private float baseLaserDamage;
+    private float baseFireRate;
+    private float baseShipMaxHealth;
+    private float baseMaxCruiseSpeed;
+    private float baseMaxBoostSpeed;
 
     [Header("Ship Lighting Rig")]
     [Tooltip("Enable automatic ship lighting rig.")]
@@ -121,20 +180,32 @@ public class SpaceshipController : MonoBehaviour
     private float currentRoll;
     private float rollVelocity;
     private Quaternion baseOrientation;
+    private Vector3 radialGravityVelocity;
+    private float launchImpactGraceTimer;
+    private float overdriveActiveTimer;
+    private float overdriveCooldownTimer;
+    private SpaceshipOverdriveVFX overdriveVfx;
     private Vector3 initialIdlePosition;
     private bool idleOriginRecorded;
+
+    public bool IsOverdriveActive => overdriveActiveTimer > 0f;
+    public float OverdriveActiveNormalized => (overdriveDuration > 0f) ? Mathf.Clamp01(overdriveActiveTimer / overdriveDuration) : 0f;
+    public float OverdriveCooldownNormalized => (overdriveCooldown > 0f) ? Mathf.Clamp01(1f - (overdriveCooldownTimer / overdriveCooldown)) : 1f;
 
     private float nextFireTime;
     private bool alternateWeaponSalvo;
     private Light muzzleFlashLight;
     private float muzzleFlashIntensity;
 
-    private static readonly Vector3[] WingPlasmaMuzzleOffsets = new Vector3[]
+    [Header("Weapon Muzzle Offsets (Local Space)")]
+    [Tooltip("Local-space muzzle offsets for the wing plasma cannons (editable in Inspector).")]
+    public Vector3[] wingPlasmaMuzzleOffsets = new Vector3[]
     {
         new Vector3(-4.20f, -2.05f, 1.50f),
         new Vector3( 4.20f, -2.05f, 1.50f)
     };
-    private static readonly Vector3[] BellyCannonMuzzleOffsets = new Vector3[]
+    [Tooltip("Local-space muzzle offsets for the belly cannons (editable in Inspector).")]
+    public Vector3[] bellyCannonMuzzleOffsets = new Vector3[]
     {
         new Vector3(-0.36f, -1.03f, 3.60f),
         new Vector3( 0.36f, -1.03f, 3.60f)
@@ -153,6 +224,14 @@ public class SpaceshipController : MonoBehaviour
     private Renderer[] shipRenderers;
     private Text cachedCharacterHpLabel;
     private Text cachedShipHpLabel;
+    private TextMeshProUGUI shipHullValueTMP;
+    private TextMeshProUGUI shipSpeedTMP;
+    private TextMeshProUGUI charHpValueTMP;
+    private Image shipHullFillImg;
+    private Image shipOverdriveFillImg;
+    private Image charHpFillImg;
+    private GameObject shipHudBarPanel;
+    private GameObject charHudBarPanel;
 
     private void OnEnable()
     {
@@ -185,21 +264,29 @@ public class SpaceshipController : MonoBehaviour
         SpaceshipNPC.EnsureAllAllyNPCsSetup();
         GameManager.EnsureGameManagerInScene();
         AudioManager.EnsureAudioManagerInScene();
+        if (Application.isPlaying) AsteroidGravityField.EnsureInScene();
 
         if (!Application.isPlaying) return;
 
         SetShipRenderersVisible(true);
         baseOrientation = transform.rotation;
-        Vector3 flatForward = Vector3.ProjectOnPlane(transform.forward, Vector3.up);
+        Vector3 initUp = enableAsteroidGravity ? AsteroidGravityField.GetUpAxis(transform.position) : Vector3.up;
+        Vector3 flatForward = Vector3.ProjectOnPlane(transform.forward, initUp);
         if (flatForward.sqrMagnitude > 0.001f)
         {
-            baseOrientation = Quaternion.LookRotation(flatForward.normalized, Vector3.up);
+            baseOrientation = Quaternion.LookRotation(flatForward.normalized, initUp);
             transform.rotation = baseOrientation;
         }
 
         if (characterPlayer == null)
         {
             characterPlayer = FindFirstObjectByType<MovementInput>();
+        }
+
+        if (characterPlayer != null)
+        {
+            stationCharacterSpawnPosition = characterPlayer.transform.position;
+            stationCharacterSpawnRotation = characterPlayer.transform.rotation;
         }
 
         if (thirdPersonCamera == null && Camera.main != null)
@@ -210,6 +297,8 @@ public class SpaceshipController : MonoBehaviour
         if (!idleOriginRecorded)
         {
             initialIdlePosition = transform.position;
+            spaceshipHangarDockPosition = transform.position;
+            spaceshipHangarDockRotation = transform.rotation;
             idleOriginRecorded = true;
         }
 
@@ -223,6 +312,9 @@ public class SpaceshipController : MonoBehaviour
             shipMaxHealth = 350f;
             shipCurrentHealth = shipMaxHealth;
         }
+
+        RecordBaseUpgradeStats();
+        ResetUpgrades();
 
         EnsureBottomHealthBarsUI();
     }
@@ -408,6 +500,121 @@ public class SpaceshipController : MonoBehaviour
         }
     }
 
+    private void RecordBaseUpgradeStats()
+    {
+        if (baseStatsRecorded) return;
+        baseLaserDamage = laserBoltDamage;
+        baseFireRate = fireRate;
+        baseShipMaxHealth = shipMaxHealth;
+        baseMaxCruiseSpeed = maxCruiseSpeed;
+        baseMaxBoostSpeed = maxBoostSpeed;
+        baseStatsRecorded = true;
+    }
+
+    public void ResetUpgrades()
+    {
+        RecordBaseUpgradeStats();
+        blasterDamageLevel = 1;
+        fireRateLevel = 1;
+        hullShieldLevel = 1;
+        thrusterSpeedLevel = 1;
+
+        laserBoltDamage = baseLaserDamage;
+        fireRate = baseFireRate;
+        shipMaxHealth = baseShipMaxHealth;
+        shipCurrentHealth = shipMaxHealth;
+        maxCruiseSpeed = baseMaxCruiseSpeed;
+        maxBoostSpeed = baseMaxBoostSpeed;
+        UpdateBottomHealthBarsUI();
+    }
+
+    public int GetUpgradeLevel(ShipUpgradeType type)
+    {
+        switch (type)
+        {
+            case ShipUpgradeType.BlasterDamage: return blasterDamageLevel;
+            case ShipUpgradeType.FireRate: return fireRateLevel;
+            case ShipUpgradeType.HullShield: return hullShieldLevel;
+            case ShipUpgradeType.ThrusterSpeed: return thrusterSpeedLevel;
+            default: return 1;
+        }
+    }
+
+    public int GetUpgradeCost(ShipUpgradeType type)
+    {
+        int lv = GetUpgradeLevel(type);
+        switch (lv)
+        {
+            case 1: return 60;
+            case 2: return 110;
+            case 3: return 170;
+            case 4: return 250;
+            default: return 0; // Max level
+        }
+    }
+
+    public string GetUpgradeStatSummary(ShipUpgradeType type)
+    {
+        RecordBaseUpgradeStats();
+        int lv = GetUpgradeLevel(type);
+        bool isMax = lv >= MaxUpgradeLevel;
+
+        switch (type)
+        {
+            case ShipUpgradeType.BlasterDamage:
+                return isMax
+                    ? $"DMG: {laserBoltDamage:0} (MAX)"
+                    : $"DMG: {laserBoltDamage:0}  ->  {laserBoltDamage + 6f:0}";
+            case ShipUpgradeType.FireRate:
+                return isMax
+                    ? $"ROF: {fireRate:0.0}/s (MAX)"
+                    : $"ROF: {fireRate:0.0}/s  ->  {fireRate + 1.8f:0.0}/s";
+            case ShipUpgradeType.HullShield:
+                return isMax
+                    ? $"MAX HP: {shipMaxHealth:0} (MAX)"
+                    : $"MAX HP: {shipMaxHealth:0}  ->  {shipMaxHealth + 75f:0}";
+            case ShipUpgradeType.ThrusterSpeed:
+                return isMax
+                    ? $"BOOST: {maxBoostSpeed:0} m/s (MAX)"
+                    : $"BOOST: {maxBoostSpeed:0}  ->  {maxBoostSpeed + 10f:0} m/s";
+            default:
+                return "";
+        }
+    }
+
+    public bool ApplyUpgrade(ShipUpgradeType type)
+    {
+        RecordBaseUpgradeStats();
+        int lv = GetUpgradeLevel(type);
+        if (lv >= MaxUpgradeLevel) return false;
+
+        switch (type)
+        {
+            case ShipUpgradeType.BlasterDamage:
+                blasterDamageLevel++;
+                laserBoltDamage = baseLaserDamage + (blasterDamageLevel - 1) * 6f;
+                break;
+            case ShipUpgradeType.FireRate:
+                fireRateLevel++;
+                fireRate = baseFireRate + (fireRateLevel - 1) * 1.8f;
+                break;
+            case ShipUpgradeType.HullShield:
+                hullShieldLevel++;
+                float oldMax = shipMaxHealth;
+                shipMaxHealth = baseShipMaxHealth + (hullShieldLevel - 1) * 75f;
+                shipCurrentHealth = Mathf.Min(shipMaxHealth, shipCurrentHealth + (shipMaxHealth - oldMax));
+                break;
+            case ShipUpgradeType.ThrusterSpeed:
+                thrusterSpeedLevel++;
+                maxCruiseSpeed = baseMaxCruiseSpeed + (thrusterSpeedLevel - 1) * 6f;
+                maxBoostSpeed = baseMaxBoostSpeed + (thrusterSpeedLevel - 1) * 10f;
+                break;
+        }
+
+        UpdateBottomHealthBarsUI();
+        return true;
+    }
+
     public void TakeShipDamage(float amount)
     {
         if (GameManager.Instance != null && (GameManager.Instance.IsGameOver || GameManager.Instance.IsInDestructionSequence)) return;
@@ -481,7 +688,11 @@ public class SpaceshipController : MonoBehaviour
 
     private void FirePlasmaSalvo()
     {
-        Vector3[] activeOffsets = alternateWeaponSalvo ? WingPlasmaMuzzleOffsets : BellyCannonMuzzleOffsets;
+        Vector3[] activeOffsets = alternateWeaponSalvo ? wingPlasmaMuzzleOffsets : bellyCannonMuzzleOffsets;
+        if (activeOffsets == null || activeOffsets.Length == 0)
+        {
+            activeOffsets = new Vector3[] { new Vector3(0f, 0f, 3.60f) };
+        }
         alternateWeaponSalvo = !alternateWeaponSalvo;
 
         float boltSpeed = laserBoltSpeed + Mathf.Max(0f, CurrentSpeed);
@@ -498,7 +709,9 @@ public class SpaceshipController : MonoBehaviour
                 if (Vector3.Angle(transform.forward, toTarget) <= 28f)
                 {
                     Vector3 assistedDir = Vector3.Slerp(transform.forward, toTarget, 0.85f).normalized;
-                    boltRotation = Quaternion.LookRotation(assistedDir, Vector3.up);
+                    Vector3 boltUp = enableAsteroidGravity ? AsteroidGravityField.GetUpAxis(muzzleWorldPos) : Vector3.up;
+                    if (Mathf.Abs(Vector3.Dot(assistedDir, boltUp)) > 0.96f) boltUp = transform.up;
+                    boltRotation = Quaternion.LookRotation(assistedDir, boltUp);
                 }
             }
 
@@ -529,22 +742,10 @@ public class SpaceshipController : MonoBehaviour
 
     private void HandleModeToggleInput()
     {
-        bool togglePressed = false;
-
-        if (Gamepad.current != null && Gamepad.current.dpad.up.wasPressedThisFrame)
-        {
-            togglePressed = true;
-        }
-
-        if (Keyboard.current != null && Keyboard.current.tKey.wasPressedThisFrame)
-        {
-            togglePressed = true;
-        }
-
-        if (togglePressed)
-        {
-            SetPilotingMode(!isPiloting);
-        }
+        // Manual mode toggle (D-Pad Up / T key) has been removed per user request.
+        // The game loop is now fully automated by the wave system:
+        // - At wave start -> Automatically launches player in spaceship mode.
+        // - At wave completion -> Automatically docks and teleports player back to station interior.
     }
 
     public void SetPilotingMode(bool active)
@@ -568,11 +769,12 @@ public class SpaceshipController : MonoBehaviour
                 characterRenderers = characterPlayer.GetComponentsInChildren<Renderer>(true);
             }
 
+            bool showCharacterMeshes = !isPiloting && !characterPlayer.ShouldHideCharacterVisuals();
             for (int i = 0; i < characterRenderers.Length; i++)
             {
                 if (characterRenderers[i] != null)
                 {
-                    characterRenderers[i].enabled = !isPiloting;
+                    characterRenderers[i].enabled = showCharacterMeshes;
                 }
             }
 
@@ -582,17 +784,33 @@ public class SpaceshipController : MonoBehaviour
 
             if (isPiloting)
             {
+                // Position character safely under spaceship
                 characterPlayer.transform.position = transform.position - transform.up * 1.5f;
+
+                // Initial flight velocity so takeoff feels active
+                CurrentSpeed = maxCruiseSpeed * 0.45f;
             }
             else
             {
-                Vector3 exitPos = transform.position - transform.right * 4.5f - transform.up * 0.8f;
-                if (Physics.Raycast(exitPos + Vector3.up * 3f, Vector3.down, out RaycastHit hit, 10f, ~0, QueryTriggerInteraction.Ignore))
-                {
-                    exitPos = hit.point + Vector3.up * 0.05f;
-                }
-                characterPlayer.transform.position = exitPos;
-                characterPlayer.transform.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized, Vector3.up);
+                // Teleport player character back to station safe zone
+                if (charController != null) charController.enabled = false;
+
+                Vector3 targetPos = (stationTeleportTransform != null) ? stationTeleportTransform.position : stationCharacterSpawnPosition;
+                Quaternion targetRot = (stationTeleportTransform != null) ? stationTeleportTransform.rotation : stationCharacterSpawnRotation;
+
+                characterPlayer.transform.position = targetPos;
+                characterPlayer.transform.rotation = targetRot;
+
+                if (charController != null) charController.enabled = true;
+
+                // Dock spaceship back at station hangar position
+                Vector3 dockPos = (spaceshipHangarDockPosition != Vector3.zero) ? spaceshipHangarDockPosition : initialIdlePosition;
+                Quaternion dockRot = (spaceshipHangarDockRotation != Quaternion.identity) ? spaceshipHangarDockRotation : baseOrientation;
+                transform.position = dockPos;
+                transform.rotation = dockRot;
+                CurrentSpeed = 0f;
+                CurrentThrottleInput = 0f;
+                CurrentBrakeInput = 0f;
             }
         }
 
@@ -601,9 +819,37 @@ public class SpaceshipController : MonoBehaviour
             thirdPersonCamera.SetSpaceshipMode(isPiloting, this);
         }
 
+        radialGravityVelocity = Vector3.zero;
+        launchImpactGraceTimer = isPiloting ? launchImpactGraceSeconds : 0f;
+
+        if (!isPiloting)
+        {
+            overdriveActiveTimer = 0f;
+            if (overdriveVfx != null) overdriveVfx.SetOverdriveActive(false);
+        }
+
         if (isPiloting)
         {
+            if (overdriveVfx == null)
+            {
+                overdriveVfx = GetComponent<SpaceshipOverdriveVFX>();
+                if (overdriveVfx == null) overdriveVfx = gameObject.AddComponent<SpaceshipOverdriveVFX>();
+            }
+            overdriveVfx.EnsureInitialized();
+            overdriveVfx.SetOverdriveActive(false);
+
             baseOrientation = transform.rotation;
+            if (enableAsteroidGravity)
+            {
+                AsteroidGravityField.EnsureInScene();
+                Vector3 launchUp = AsteroidGravityField.GetUpAxis(transform.position);
+                Vector3 fwd = Vector3.ProjectOnPlane(transform.forward, launchUp);
+                if (fwd.sqrMagnitude > 0.001f)
+                {
+                    baseOrientation = Quaternion.LookRotation(fwd.normalized, launchUp);
+                    transform.rotation = baseOrientation;
+                }
+            }
         }
 
         // Switch between Station audio and Outer Space ambience (space.mp3)
@@ -622,10 +868,50 @@ public class SpaceshipController : MonoBehaviour
         CurrentBrakeInput = brakeInput;
         CurrentSteerInput = steerInput;
 
+        // Poll R3 (Controller) or C Key (Keyboard) for Afterburner Overdrive
+        bool overdrivePressed =
+            (Gamepad.current != null && Gamepad.current.rightStickButton.wasPressedThisFrame) ||
+            (Keyboard.current != null && Keyboard.current.cKey.wasPressedThisFrame);
+
+        if (overdrivePressed && !IsOverdriveActive && overdriveCooldownTimer <= 0f)
+        {
+            if (overdriveVfx == null)
+            {
+                overdriveVfx = GetComponent<SpaceshipOverdriveVFX>();
+                if (overdriveVfx == null) overdriveVfx = gameObject.AddComponent<SpaceshipOverdriveVFX>();
+            }
+            overdriveActiveTimer = overdriveDuration;
+            overdriveCooldownTimer = overdriveCooldown;
+            overdriveVfx.TriggerIgnitionBurst();
+            overdriveVfx.SetOverdriveActive(true);
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayAfterburnerBoost();
+            TriggerGamepadRumble(0.85f, 0.45f, 0.35f);
+            if (thirdPersonCamera != null) thirdPersonCamera.TriggerExplosionShake(0.42f);
+        }
+
+        if (overdriveActiveTimer > 0f)
+        {
+            overdriveActiveTimer = Mathf.Max(0f, overdriveActiveTimer - dt);
+            CurrentThrottleInput = 1.0f;
+            if (overdriveActiveTimer <= 0f && overdriveVfx != null)
+            {
+                overdriveVfx.SetOverdriveActive(false);
+            }
+        }
+        else if (overdriveCooldownTimer > 0f)
+        {
+            overdriveCooldownTimer = Mathf.Max(0f, overdriveCooldownTimer - dt);
+        }
+
         smoothedSteer = Vector2.SmoothDamp(smoothedSteer, steerInput, ref steerVelocity, steeringSmoothTime);
 
         float targetSpeed = 0f;
-        if (throttleInput > 0.01f)
+        if (IsOverdriveActive)
+        {
+            targetSpeed = maxBoostSpeed * overdriveSpeedMultiplier;
+            CurrentSpeed = Mathf.MoveTowards(CurrentSpeed, targetSpeed, forwardAcceleration * 3.8f * dt);
+        }
+        else if (throttleInput > 0.01f)
         {
             targetSpeed = Mathf.Lerp(maxCruiseSpeed, maxBoostSpeed, Mathf.InverseLerp(0.5f, 1.0f, throttleInput));
             CurrentSpeed = Mathf.MoveTowards(CurrentSpeed, targetSpeed, forwardAcceleration * dt * Mathf.Max(0.5f, throttleInput));
@@ -652,30 +938,116 @@ public class SpaceshipController : MonoBehaviour
         float targetBank = -smoothedSteer.x * maxBankAngle;
         currentRoll = Mathf.SmoothDamp(currentRoll, targetBank, ref rollVelocity, 1f / bankSmoothSpeed);
 
-        Quaternion yawRot = Quaternion.AngleAxis(yawDelta, Vector3.up);
+        Vector3 prevUp = enableAsteroidGravity ? AsteroidGravityField.GetUpAxis(transform.position) : Vector3.up;
+
+        // Rotate yaw around local asteroid radial up axis so steering feels natural everywhere around the sphere
+        Quaternion yawRot = Quaternion.AngleAxis(yawDelta, prevUp);
         Quaternion pitchRot = Quaternion.AngleAxis(pitchDelta, Vector3.right);
-        baseOrientation = yawRot * baseOrientation * pitchRot;
+        baseOrientation = (yawRot * baseOrientation * pitchRot).normalized;
 
         if (alignToCameraWhenThrusting && thirdPersonCamera != null && throttleInput > 0.25f)
         {
             Vector3 camForward = thirdPersonCamera.transform.forward;
-            Quaternion camHeading = Quaternion.LookRotation(camForward, Vector3.up);
-            baseOrientation = Quaternion.Slerp(baseOrientation, camHeading, cameraAlignStrength * throttleInput * dt);
+            Vector3 alignUp = Mathf.Abs(Vector3.Dot(camForward, prevUp)) < 0.96f ? prevUp : (baseOrientation * Vector3.up);
+            Quaternion camHeading = Quaternion.LookRotation(camForward, alignUp);
+            baseOrientation = Quaternion.Slerp(baseOrientation, camHeading, Mathf.Clamp01(cameraAlignStrength * throttleInput * dt));
         }
 
-        Quaternion bankRot = Quaternion.AngleAxis(currentRoll, Vector3.forward);
-        transform.rotation = baseOrientation * bankRot;
-        CurrentBankAngle = currentRoll;
-
-        Vector3 moveDirection = transform.forward * CurrentSpeed;
+        // Compute ship propulsion + gentle radial gravity pull toward the asteroid
+        Vector3 forwardDir = baseOrientation * Vector3.forward;
+        Vector3 rightDir = baseOrientation * Vector3.right;
+        Vector3 moveDirection = forwardDir * CurrentSpeed;
 
         if (Mathf.Abs(CurrentSpeed) < maxCruiseSpeed * 0.4f)
         {
-            Vector3 strafe = transform.right * (smoothedSteer.x * lowSpeedStrafeFactor);
+            Vector3 strafe = rightDir * (smoothedSteer.x * lowSpeedStrafeFactor);
             moveDirection += strafe;
         }
 
-        transform.position += moveDirection * dt;
+        if (enableAsteroidGravity && AsteroidGravityField.Instance != null && AsteroidGravityField.Instance.gravityEnabled)
+        {
+            float strengthMult = gravityPullStrength / Mathf.Max(0.1f, AsteroidGravityField.Instance.gravityPullStrength);
+            radialGravityVelocity += AsteroidGravityField.GetRadialGravityVelocityDelta(transform.position, dt, strengthMult);
+            // Smooth aerodynamic/thruster damping on radial drift so orbital flight feels controlled and comfortable
+            radialGravityVelocity *= Mathf.Exp(-3.4f * dt);
+            moveDirection += radialGravityVelocity;
+        }
+        else
+        {
+            radialGravityVelocity = Vector3.zero;
+        }
+
+        Vector3 nextPos = transform.position + moveDirection * dt;
+
+        if (launchImpactGraceTimer > 0f)
+        {
+            launchImpactGraceTimer = Mathf.Max(0f, launchImpactGraceTimer - dt);
+        }
+
+        // Solid Asteroid MeshCollider crash check -> instant dramatic explosion!
+        if (explodeOnAsteroidImpact && launchImpactGraceTimer <= 0f)
+        {
+            if (AsteroidGravityField.CheckAsteroidImpact(transform.position, nextPos, asteroidImpactRadius, out Vector3 impactPoint, out Vector3 impactNormal))
+            {
+                transform.position = impactPoint + impactNormal * 0.6f;
+                CurrentSpeed = 0f;
+                CurrentVelocity = Vector3.zero;
+                radialGravityVelocity = Vector3.zero;
+                TakeShipDamage(shipMaxHealth * 10f);
+                return;
+            }
+        }
+
+        // Orbital curvature alignment (and optional soft floor only when crash explosion is disabled)
+        if (enableAsteroidGravity && AsteroidGravityField.Instance != null && AsteroidGravityField.Instance.gravityEnabled)
+        {
+            Vector3 newUp = AsteroidGravityField.GetUpAxis(nextPos);
+            if (!explodeOnAsteroidImpact)
+            {
+                nextPos = AsteroidGravityField.EnforceMinAltitude(nextPos, minAltitudeAboveAsteroid, out bool hitFloor, out newUp);
+                if (hitFloor)
+                {
+                    float inwardVel = Vector3.Dot(radialGravityVelocity, newUp);
+                    if (inwardVel < 0f)
+                    {
+                        radialGravityVelocity -= newUp * inwardVel;
+                    }
+
+                    Vector3 shipFwd = baseOrientation * Vector3.forward;
+                    float noseDown = Vector3.Dot(shipFwd, newUp);
+                    if (noseDown < 0f)
+                    {
+                        Vector3 tangentFwd = Vector3.ProjectOnPlane(shipFwd, newUp);
+                        if (tangentFwd.sqrMagnitude > 0.001f)
+                        {
+                            Quaternion tangentRot = Quaternion.LookRotation(tangentFwd.normalized, newUp);
+                            baseOrientation = Quaternion.Slerp(baseOrientation, tangentRot, 1f - Mathf.Exp(-8f * dt));
+                        }
+                    }
+                }
+            }
+
+            // Geodesic curvature transport: flying straight naturally curves along the asteroid's spherical gravity!
+            float upDot = Mathf.Clamp(Vector3.Dot(prevUp, newUp), -1f, 1f);
+            if (upDot < 0.999999f && upDot > -0.999f)
+            {
+                Quaternion curvatureStep = Quaternion.FromToRotation(prevUp, newUp);
+                baseOrientation = (curvatureStep * baseOrientation).normalized;
+            }
+
+            // Smoothly align roll horizon to asteroid radial up while preserving pilot's climb/dive pitch
+            Vector3 currentFwd = baseOrientation * Vector3.forward;
+            if (Mathf.Abs(Vector3.Dot(currentFwd, newUp)) < 0.96f)
+            {
+                Quaternion horizonLeveled = Quaternion.LookRotation(currentFwd, newUp);
+                baseOrientation = Quaternion.RotateTowards(baseOrientation, horizonLeveled, gravityAlignSpeed * dt);
+            }
+        }
+
+        Quaternion bankRot = Quaternion.AngleAxis(currentRoll, Vector3.forward);
+        transform.position = nextPos;
+        transform.rotation = baseOrientation * bankRot;
+        CurrentBankAngle = currentRoll;
         CurrentVelocity = moveDirection;
     }
 
@@ -761,211 +1133,166 @@ public class SpaceshipController : MonoBehaviour
             existingCanvasObj.AddComponent<GraphicRaycaster>();
         }
 
-        Transform bottomPanel = existingCanvasObj.transform.Find("BottomHealthHUD_Panel");
-        if (bottomPanel == null)
-        {
-            GameObject panelObj = new GameObject("BottomHealthHUD_Panel", typeof(RectTransform));
-            panelObj.transform.SetParent(existingCanvasObj.transform, false);
-            RectTransform panelRect = panelObj.GetComponent<RectTransform>();
-            panelRect.anchorMin = new Vector2(0.5f, 0f);
-            panelRect.anchorMax = new Vector2(0.5f, 0f);
-            panelRect.pivot = new Vector2(0.5f, 0f);
-            panelRect.anchoredPosition = new Vector2(0f, 26f);
-            panelRect.sizeDelta = new Vector2(460f, 75f);
-            bottomPanel = panelObj.transform;
-        }
+        Transform oldPanel = existingCanvasObj.transform.Find("BottomHealthHUD_Panel");
+        if (oldPanel != null) DestroyImmediate(oldPanel.gameObject);
 
-        // 1. Character Health Slider (Red - always visible)
-        characterHealthSlider = GetOrCreateHealthSlider(
-            bottomPanel,
-            "CharacterHealth_Slider",
-            "CHARACTER HP",
-            new Vector2(0f, 0f),
-            new Vector2(440f, 28f),
-            new Color(0.90f, 0.16f, 0.20f, 1f),
-            new Color(0.22f, 0.05f, 0.06f, 0.90f)
+        GameObject panelObj = new GameObject("BottomHealthHUD_Panel", typeof(RectTransform));
+        panelObj.transform.SetParent(existingCanvasObj.transform, false);
+        RectTransform panelRect = panelObj.GetComponent<RectTransform>();
+        panelRect.anchorMin = new Vector2(0.5f, 0f);
+        panelRect.anchorMax = new Vector2(0.5f, 0f);
+        panelRect.pivot = new Vector2(0.5f, 0f);
+        panelRect.anchoredPosition = new Vector2(0f, 26f);
+        panelRect.sizeDelta = new Vector2(360f, 64f);
+
+        // 1. Frameless ultra-clean Pilot HP bar (only visible in Station Mode if damaged)
+        charHudBarPanel = new GameObject("CharacterHealth_Panel", typeof(RectTransform));
+        charHudBarPanel.transform.SetParent(panelObj.transform, false);
+        RectTransform cBarRect = charHudBarPanel.GetComponent<RectTransform>();
+        cBarRect.anchorMin = new Vector2(0.5f, 0f);
+        cBarRect.anchorMax = new Vector2(0.5f, 0f);
+        cBarRect.pivot = new Vector2(0.5f, 0f);
+        cBarRect.anchoredPosition = Vector2.zero;
+        cBarRect.sizeDelta = new Vector2(220f, 22f);
+
+        charHpValueTMP = SpaceUITheme.CreateTMP(
+            charHudBarPanel.transform, "CharVal", "100", 10.5f, FontStyles.Bold, TextAlignmentOptions.MidlineLeft,
+            SpaceUITheme.InkPrimary, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f),
+            Vector2.zero, new Vector2(0f, 14f), 2f, useHeaderFont: true
         );
 
-        // 2. Spaceship Health Slider (Blue - visible only when piloting)
-        shipHealthSlider = GetOrCreateHealthSlider(
-            bottomPanel,
-            "SpaceshipHealth_Slider",
-            "SPACESHIP HP",
-            new Vector2(0f, 36f),
-            new Vector2(440f, 28f),
-            new Color(0.12f, 0.58f, 1.00f, 1f),
-            new Color(0.05f, 0.14f, 0.26f, 0.90f)
+        charHpFillImg = CreateSlimTelemetryBar(charHudBarPanel.transform, "CharBar", Vector2.zero, new Vector2(0f, 5f), SpaceUITheme.InkPrimary);
+
+        // 2. Frameless ultra-clean Ship Hull + Speed bar (Pilot Mode Only, zero redundant text labels)
+        shipHudBarPanel = new GameObject("SpaceshipHull_Panel", typeof(RectTransform));
+        shipHudBarPanel.transform.SetParent(panelObj.transform, false);
+        RectTransform sBarRect = shipHudBarPanel.GetComponent<RectTransform>();
+        sBarRect.anchorMin = new Vector2(0.5f, 0f);
+        sBarRect.anchorMax = new Vector2(0.5f, 0f);
+        sBarRect.pivot = new Vector2(0.5f, 0f);
+        sBarRect.anchoredPosition = Vector2.zero;
+        sBarRect.sizeDelta = new Vector2(240f, 24f);
+
+        shipHullValueTMP = SpaceUITheme.CreateTMP(
+            shipHudBarPanel.transform, "ShipHpVal", "350", 11f, FontStyles.Bold, TextAlignmentOptions.MidlineLeft,
+            SpaceUITheme.InkPrimary, new Vector2(0f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, 1f),
+            new Vector2(2f, 0f), new Vector2(0f, 15f), 2f, useHeaderFont: true
         );
+
+        shipSpeedTMP = SpaceUITheme.CreateTMP(
+            shipHudBarPanel.transform, "ShipSpeedVal", "0 M/S", 10.5f, FontStyles.Bold, TextAlignmentOptions.MidlineRight,
+            SpaceUITheme.SoftCyan, new Vector2(0.5f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f),
+            new Vector2(-2f, 0f), new Vector2(0f, 15f), 2f, useHeaderFont: true
+        );
+
+        shipHullFillImg = CreateSlimTelemetryBar(shipHudBarPanel.transform, "ShipBar", Vector2.zero, new Vector2(0f, 5f), SpaceUITheme.SoftCyan);
+        shipOverdriveFillImg = CreateSlimTelemetryBar(shipHudBarPanel.transform, "OverdriveBar", new Vector2(0f, -6f), new Vector2(0f, 3f), SpaceUITheme.SoftCyan);
+
+        characterHealthSlider = null;
+        shipHealthSlider = null;
 
         UpdateBottomHealthBarsUI();
     }
 
-    private Slider GetOrCreateHealthSlider(Transform parent, string sliderName, string labelTitle, Vector2 anchoredPos, Vector2 size, Color fillColor, Color bgColor)
+    private static Image CreateSlimTelemetryBar(Transform parent, string name, Vector2 anchoredPos, Vector2 sizeDelta, Color fillColor)
     {
-        Transform existing = parent.Find(sliderName);
-        GameObject sliderRoot;
-        if (existing != null)
-        {
-            sliderRoot = existing.gameObject;
-        }
-        else
-        {
-            sliderRoot = new GameObject(sliderName, typeof(RectTransform));
-            sliderRoot.transform.SetParent(parent, false);
-        }
+        GameObject trackObj = new GameObject(name + "_Track", typeof(RectTransform), typeof(Image));
+        trackObj.transform.SetParent(parent, false);
+        RectTransform trackRect = trackObj.GetComponent<RectTransform>();
+        trackRect.anchorMin = new Vector2(0f, 0f);
+        trackRect.anchorMax = new Vector2(1f, 0f);
+        trackRect.pivot = new Vector2(0.5f, 0f);
+        trackRect.anchoredPosition = anchoredPos;
+        trackRect.sizeDelta = sizeDelta;
+        Image trackImg = trackObj.GetComponent<Image>();
+        trackImg.sprite = SpaceUITheme.ThinBarSprite;
+        trackImg.type = Image.Type.Sliced;
+        trackImg.color = SpaceUITheme.TrackDark;
+        trackImg.raycastTarget = false;
 
-        RectTransform rootRect = sliderRoot.GetComponent<RectTransform>();
-        rootRect.anchorMin = new Vector2(0.5f, 0f);
-        rootRect.anchorMax = new Vector2(0.5f, 0f);
-        rootRect.pivot = new Vector2(0.5f, 0f);
-        rootRect.anchoredPosition = anchoredPos;
-        rootRect.sizeDelta = size;
-
-        // Background Frame
-        Transform bgTrans = sliderRoot.transform.Find("Background");
-        GameObject bgObj;
-        if (bgTrans == null)
-        {
-            bgObj = new GameObject("Background", typeof(RectTransform), typeof(Image));
-            bgObj.transform.SetParent(sliderRoot.transform, false);
-        }
-        else
-        {
-            bgObj = bgTrans.gameObject;
-        }
-
-        RectTransform bgRect = bgObj.GetComponent<RectTransform>();
-        bgRect.anchorMin = Vector2.zero;
-        bgRect.anchorMax = Vector2.one;
-        bgRect.offsetMin = Vector2.zero;
-        bgRect.offsetMax = Vector2.zero;
-
-        Image bgImg = bgObj.GetComponent<Image>();
-        bgImg.color = bgColor;
-
-        // Fill Area
-        Transform fillAreaTrans = sliderRoot.transform.Find("Fill Area");
-        GameObject fillAreaObj;
-        if (fillAreaTrans == null)
-        {
-            fillAreaObj = new GameObject("Fill Area", typeof(RectTransform));
-            fillAreaObj.transform.SetParent(sliderRoot.transform, false);
-        }
-        else
-        {
-            fillAreaObj = fillAreaTrans.gameObject;
-        }
-
-        RectTransform fillAreaRect = fillAreaObj.GetComponent<RectTransform>();
-        fillAreaRect.anchorMin = Vector2.zero;
-        fillAreaRect.anchorMax = Vector2.one;
-        fillAreaRect.offsetMin = new Vector2(3f, 3f);
-        fillAreaRect.offsetMax = new Vector2(-3f, -3f);
-
-        // Fill Image
-        Transform fillTrans = fillAreaObj.transform.Find("Fill");
-        GameObject fillObj;
-        if (fillTrans == null)
-        {
-            fillObj = new GameObject("Fill", typeof(RectTransform), typeof(Image));
-            fillObj.transform.SetParent(fillAreaObj.transform, false);
-        }
-        else
-        {
-            fillObj = fillTrans.gameObject;
-        }
-
+        GameObject fillObj = new GameObject(name + "_Fill", typeof(RectTransform), typeof(Image));
+        fillObj.transform.SetParent(trackObj.transform, false);
         RectTransform fillRect = fillObj.GetComponent<RectTransform>();
         fillRect.anchorMin = Vector2.zero;
         fillRect.anchorMax = Vector2.one;
         fillRect.offsetMin = Vector2.zero;
         fillRect.offsetMax = Vector2.zero;
-
         Image fillImg = fillObj.GetComponent<Image>();
+        fillImg.sprite = SpaceUITheme.ThinBarSprite;
+        fillImg.type = Image.Type.Filled;
+        fillImg.fillMethod = Image.FillMethod.Horizontal;
+        fillImg.fillOrigin = (int)Image.OriginHorizontal.Left;
+        fillImg.fillAmount = 1f;
         fillImg.color = fillColor;
-
-        // Label Text
-        Transform labelTrans = sliderRoot.transform.Find("Label");
-        GameObject labelObj;
-        if (labelTrans == null)
-        {
-            labelObj = new GameObject("Label", typeof(RectTransform), typeof(Text));
-            labelObj.transform.SetParent(sliderRoot.transform, false);
-        }
-        else
-        {
-            labelObj = labelTrans.gameObject;
-        }
-
-        RectTransform labelRect = labelObj.GetComponent<RectTransform>();
-        labelRect.anchorMin = Vector2.zero;
-        labelRect.anchorMax = Vector2.one;
-        labelRect.offsetMin = new Vector2(12f, 0f);
-        labelRect.offsetMax = new Vector2(-12f, 0f);
-
-        Text labelText = labelObj.GetComponent<Text>();
-        Font defaultFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        if (defaultFont == null) defaultFont = Resources.GetBuiltinResource<Font>("Arial.ttf");
-        if (defaultFont != null) labelText.font = defaultFont;
-        labelText.fontSize = 14;
-        labelText.fontStyle = FontStyle.Bold;
-        labelText.alignment = TextAnchor.MiddleLeft;
-        labelText.color = Color.white;
-        labelText.text = labelTitle;
-
-        // Slider Component
-        Slider slider = sliderRoot.GetComponent<Slider>();
-        if (slider == null) slider = sliderRoot.AddComponent<Slider>();
-
-        slider.interactable = false;
-        slider.transition = Selectable.Transition.None;
-        slider.direction = Slider.Direction.LeftToRight;
-        slider.targetGraphic = bgImg;
-        slider.fillRect = fillRect;
-        slider.minValue = 0f;
-        slider.maxValue = 100f;
-        slider.value = 100f;
-
-        return slider;
+        fillImg.raycastTarget = false;
+        return fillImg;
     }
 
     public void UpdateBottomHealthBarsUI()
     {
-        if (characterHealthSlider != null)
+        characterMaxHealth = Mathf.Max(1f, characterMaxHealth);
+        characterCurrentHealth = Mathf.Clamp(characterCurrentHealth, 0f, characterMaxHealth);
+        float charNorm = characterCurrentHealth / characterMaxHealth;
+
+        // Contextual HUD: in Station Mode, keep screen spotless unless Pilot HP drops below 100%
+        bool showCharBar = !isPiloting && charNorm < 0.995f;
+        if (charHudBarPanel != null)
         {
-            characterMaxHealth = Mathf.Max(1f, characterMaxHealth);
-            characterCurrentHealth = Mathf.Clamp(characterCurrentHealth, 0f, characterMaxHealth);
-            characterHealthSlider.maxValue = characterMaxHealth;
-            characterHealthSlider.value = characterCurrentHealth;
-
-            if (cachedCharacterHpLabel == null)
+            if (charHudBarPanel.activeSelf != showCharBar) charHudBarPanel.SetActive(showCharBar);
+            if (showCharBar)
             {
-                cachedCharacterHpLabel = characterHealthSlider.transform.Find("Label")?.GetComponent<Text>();
-                if (cachedCharacterHpLabel != null) cachedCharacterHpLabel.text = "CHARACTER HP";
-            }
-
-            if (!characterHealthSlider.gameObject.activeSelf)
-            {
-                characterHealthSlider.gameObject.SetActive(true);
+                if (charHpFillImg != null)
+                {
+                    charHpFillImg.fillAmount = charNorm;
+                    charHpFillImg.color = charNorm < 0.35f ? SpaceUITheme.DangerCrimson : SpaceUITheme.InkPrimary;
+                }
+                if (charHpValueTMP != null)
+                {
+                    charHpValueTMP.text = $"{Mathf.CeilToInt(characterCurrentHealth)}";
+                }
             }
         }
 
-        if (shipHealthSlider != null)
+        shipMaxHealth = Mathf.Max(1f, shipMaxHealth);
+        shipCurrentHealth = Mathf.Clamp(shipCurrentHealth, 0f, shipMaxHealth);
+        float shipNorm = shipCurrentHealth / shipMaxHealth;
+
+        if (shipHudBarPanel != null)
         {
-            shipMaxHealth = Mathf.Max(1f, shipMaxHealth);
-            shipCurrentHealth = Mathf.Clamp(shipCurrentHealth, 0f, shipMaxHealth);
-            shipHealthSlider.maxValue = shipMaxHealth;
-            shipHealthSlider.value = shipCurrentHealth;
-
-            if (cachedShipHpLabel == null)
+            if (shipHudBarPanel.activeSelf != isPiloting) shipHudBarPanel.SetActive(isPiloting);
+            if (isPiloting)
             {
-                cachedShipHpLabel = shipHealthSlider.transform.Find("Label")?.GetComponent<Text>();
-                if (cachedShipHpLabel != null) cachedShipHpLabel.text = "SPACESHIP HP";
-            }
-
-            if (shipHealthSlider.gameObject.activeSelf != isPiloting)
-            {
-                shipHealthSlider.gameObject.SetActive(isPiloting);
+                if (shipHullFillImg != null)
+                {
+                    shipHullFillImg.fillAmount = shipNorm;
+                    shipHullFillImg.color = shipNorm < 0.30f ? SpaceUITheme.DangerCrimson : SpaceUITheme.SoftCyan;
+                }
+                if (shipHullValueTMP != null)
+                {
+                    shipHullValueTMP.text = $"{Mathf.CeilToInt(shipCurrentHealth)}";
+                }
+                if (shipSpeedTMP != null)
+                {
+                    shipSpeedTMP.text = $"{Mathf.RoundToInt(Mathf.Abs(CurrentSpeed))} M/S";
+                }
+                if (shipOverdriveFillImg != null)
+                {
+                    if (IsOverdriveActive)
+                    {
+                        shipOverdriveFillImg.fillAmount = OverdriveActiveNormalized;
+                        shipOverdriveFillImg.color = new Color(0.82f, 0.98f, 1.0f, 1.0f);
+                    }
+                    else if (overdriveCooldownTimer > 0f)
+                    {
+                        shipOverdriveFillImg.fillAmount = OverdriveCooldownNormalized;
+                        shipOverdriveFillImg.color = new Color(0.95f, 0.68f, 0.22f, 0.78f);
+                    }
+                    else
+                    {
+                        shipOverdriveFillImg.fillAmount = 1f;
+                        shipOverdriveFillImg.color = SpaceUITheme.SoftCyan;
+                    }
+                }
             }
         }
     }
@@ -1274,7 +1601,7 @@ public class SpaceshipController : MonoBehaviour
             Transform[] allTransforms = FindObjectsByType<Transform>(FindObjectsSortMode.None);
             for (int i = 0; i < allTransforms.Length; i++)
             {
-                if (allTransforms[i] != null && allTransforms[i].parent == null && (allTransforms[i].name.StartsWith("StarSparrow21") || allTransforms[i].name.StartsWith("SpaceshipPlayer")))
+                if (allTransforms[i] != null && (allTransforms[i].parent == null || allTransforms[i].parent.name.StartsWith("---")) && (allTransforms[i].name.StartsWith("StarSparrow21") || allTransforms[i].name.StartsWith("SpaceshipPlayer")))
                 {
                     shipObj = allTransforms[i].gameObject;
                     break;
