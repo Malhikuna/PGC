@@ -12,8 +12,8 @@ Shader "SpaceDorr/ToonExplosionParticle"
         _ExplosionCenter ("Explosion Center WS", Vector) = (0, 0, 0, 0)
         _ClusterRadius ("Cluster Radius", Float) = 14.0
         _NoiseScale ("Bubble Cutout Scale", Range(0.5, 10.0)) = 3.2
-        _EdgeWidth ("Cutout Glow Width", Range(0.01, 0.35)) = 0.10
-        _WobbleAmp ("Vertex Wobble Amount", Range(0.0, 0.25)) = 0.075
+        _EdgeWidth ("Cutout Glow Width", Range(0.01, 0.35)) = 0.12
+        _WobbleAmp ("Vertex Wobble Amount", Range(0.0, 0.35)) = 0.22
     }
 
     SubShader
@@ -148,12 +148,12 @@ Shader "SpaceDorr/ToonExplosionParticle"
 
                 float nDotCore = dot(N, dirToCenter) * 0.5 + 0.5;
                 float centerProx = saturate(1.0 - distFromCenter / max(0.5, _ClusterRadius));
-                float lifeHeatShift = lerp(0.32, -0.22, smoothstep(0.05, 0.85, lifeT));
-                float heat = nDotCore * 0.58 + centerProx * 0.56 + (bubbleNoise - 0.5) * 0.22 + lifeHeatShift;
+                float lifeHeatShift = lerp(0.38, -0.26, smoothstep(0.04, 0.82, lifeT));
+                float heat = nDotCore * 0.62 + centerProx * 0.48 + (bubbleNoise - 0.5) * 0.30 + lifeHeatShift;
 
                 // Crisp anime stepped bands
-                float midBand = smoothstep(0.46, 0.49, heat);
-                float coreBand = smoothstep(0.76, 0.79, heat);
+                float midBand = smoothstep(0.40, 0.43, heat);
+                float coreBand = smoothstep(0.72, 0.75, heat);
                 float3 col = lerp(_ShadowColor.rgb, _MidColor.rgb, midBand);
                 col = lerp(col, _CoreColor.rgb, coreBand);
 

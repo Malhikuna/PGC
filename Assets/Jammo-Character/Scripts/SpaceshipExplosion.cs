@@ -96,6 +96,7 @@ public class SpaceshipExplosion : MonoBehaviour
             instanceToonMat.SetFloat("_ClusterRadius", 15f * scaleMultiplier);
         }
 
+        CreateAnimeFlashAndShockwaveLayer();
         CreateAnimeCloudClusterLayer();
         CreateAnimeCorePuffsLayer();
         CreateAmbientGlowAuraLayer();
@@ -134,6 +135,56 @@ public class SpaceshipExplosion : MonoBehaviour
         return ps;
     }
 
+    private void CreateAnimeFlashAndShockwaveLayer()
+    {
+        // 1. Snappy Frame-0 white-pink detonation flash
+        ParticleSystem psFlash = CreateBasePS("PS_AnimeDetonationFlash", SpaceshipVFXTextures.AdditiveFlareMat, ParticleSystemRenderMode.Billboard);
+        var fMain = psFlash.main;
+        fMain.duration = 0.35f;
+        fMain.startLifetime = 0.22f;
+        fMain.startSpeed = 0f;
+        fMain.startSize = 36f * scaleMultiplier;
+        fMain.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+        fMain.startColor = new Color(1.0f, 0.86f, 0.98f, 1f);
+        fMain.maxParticles = 3;
+        psFlash.emission.SetBursts(new ParticleSystem.Burst[] { new ParticleSystem.Burst(0f, 2) });
+        var fSol = psFlash.sizeOverLifetime;
+        fSol.enabled = true;
+        fSol.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.4f), new Keyframe(0.2f, 1f), new Keyframe(1f, 0f)));
+        var fCol = psFlash.colorOverLifetime;
+        fCol.enabled = true;
+        Gradient fGrad = new Gradient();
+        fGrad.SetKeys(
+            new GradientColorKey[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(new Color(1.0f, 0.25f, 0.82f), 1f) },
+            new GradientAlphaKey[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0f, 1f) }
+        );
+        fCol.color = fGrad;
+        psFlash.Play();
+
+        // 2. Crisp fast expanding shockwave ring
+        ParticleSystem psRing = CreateBasePS("PS_AnimeShockwaveRing", SpaceshipVFXTextures.AdditiveRingMat, ParticleSystemRenderMode.Billboard);
+        var rMain = psRing.main;
+        rMain.duration = 0.45f;
+        rMain.startLifetime = 0.36f;
+        rMain.startSpeed = 0f;
+        rMain.startSize = 48f * scaleMultiplier;
+        rMain.startColor = new Color(1.0f, 0.35f, 0.88f, 0.90f);
+        rMain.maxParticles = 2;
+        psRing.emission.SetBursts(new ParticleSystem.Burst[] { new ParticleSystem.Burst(0f, 1) });
+        var rSol = psRing.sizeOverLifetime;
+        rSol.enabled = true;
+        rSol.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 0.08f, 1f, 1.0f));
+        var rCol = psRing.colorOverLifetime;
+        rCol.enabled = true;
+        Gradient rGrad = new Gradient();
+        rGrad.SetKeys(
+            new GradientColorKey[] { new GradientColorKey(new Color(1.0f, 0.82f, 0.98f), 0f), new GradientColorKey(new Color(0.95f, 0.20f, 0.82f), 0.55f), new GradientColorKey(new Color(0.55f, 0.10f, 0.85f), 1f) },
+            new GradientAlphaKey[] { new GradientAlphaKey(0.90f, 0f), new GradientAlphaKey(0.45f, 0.45f), new GradientAlphaKey(0f, 1f) }
+        );
+        rCol.color = rGrad;
+        psRing.Play();
+    }
+
     private void CreateAnimeCloudClusterLayer()
     {
         ParticleSystem ps = CreateBasePS("PS_AnimeCloudCluster", instanceToonMat, ParticleSystemRenderMode.Mesh);
@@ -143,31 +194,31 @@ public class SpaceshipExplosion : MonoBehaviour
 
         var main = ps.main;
         main.duration = 1.25f;
-        main.startLifetime = new ParticleSystem.MinMaxCurve(0.72f, 1.18f);
-        main.startSpeed = new ParticleSystem.MinMaxCurve(6f * scaleMultiplier, 19f * scaleMultiplier);
-        main.startSize = new ParticleSystem.MinMaxCurve(5.8f * scaleMultiplier, 12.8f * scaleMultiplier);
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.68f, 1.15f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(16f * scaleMultiplier, 42f * scaleMultiplier);
+        main.startSize = new ParticleSystem.MinMaxCurve(3.6f * scaleMultiplier, 11.2f * scaleMultiplier);
         main.startRotation3D = true;
         main.startRotationX = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
         main.startRotationY = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
         main.startRotationZ = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
         main.startColor = Color.white;
-        main.maxParticles = 32;
+        main.maxParticles = 36;
 
         var shape = ps.shape;
         shape.enabled = true;
         shape.shapeType = ParticleSystemShapeType.Sphere;
-        shape.radius = 1.6f * scaleMultiplier;
+        shape.radius = 2.2f * scaleMultiplier;
 
         ps.emission.SetBursts(new ParticleSystem.Burst[]
         {
-            new ParticleSystem.Burst(0.0f, 20),
-            new ParticleSystem.Burst(0.09f, 6)
+            new ParticleSystem.Burst(0.0f, 22),
+            new ParticleSystem.Burst(0.08f, 8)
         });
 
         var drag = ps.limitVelocityOverLifetime;
         drag.enabled = true;
         drag.dampen = 0.35f;
-        drag.drag = 4.2f;
+        drag.drag = 3.6f;
 
         var sol = ps.sizeOverLifetime;
         sol.enabled = true;
@@ -333,29 +384,29 @@ public class SpaceshipExplosion : MonoBehaviour
         colD.color = gD;
         psDots.Play();
 
-        // Delicate thin glowing magenta slivers
+        // High-velocity explosive plasma spikes breaking up the silhouette
         ParticleSystem psSlivers = CreateBasePS("PS_AnimeMicroStreaks", SpaceshipVFXTextures.AdditiveStreakMat, ParticleSystemRenderMode.Stretch);
         var rendS = psSlivers.GetComponent<ParticleSystemRenderer>();
-        rendS.lengthScale = 3.2f;
-        rendS.velocityScale = 0.055f;
+        rendS.lengthScale = 6.5f;
+        rendS.velocityScale = 0.085f;
 
         var mainS = psSlivers.main;
         mainS.duration = 0.75f;
-        mainS.startLifetime = new ParticleSystem.MinMaxCurve(0.35f, 0.68f);
-        mainS.startSpeed = new ParticleSystem.MinMaxCurve(22f * scaleMultiplier, 48f * scaleMultiplier);
-        mainS.startSize = new ParticleSystem.MinMaxCurve(0.28f * scaleMultiplier, 0.58f * scaleMultiplier);
+        mainS.startLifetime = new ParticleSystem.MinMaxCurve(0.32f, 0.65f);
+        mainS.startSpeed = new ParticleSystem.MinMaxCurve(40f * scaleMultiplier, 95f * scaleMultiplier);
+        mainS.startSize = new ParticleSystem.MinMaxCurve(0.55f * scaleMultiplier, 1.25f * scaleMultiplier);
         mainS.startColor = new ParticleSystem.MinMaxGradient(
             new Color(1.0f, 0.32f, 0.92f, 1f),
-            new Color(0.96f, 0.76f, 1.0f, 1f)
+            new Color(1.0f, 0.88f, 1.0f, 1f)
         );
-        mainS.maxParticles = 20;
+        mainS.maxParticles = 32;
 
         var shapeS = psSlivers.shape;
         shapeS.enabled = true;
         shapeS.shapeType = ParticleSystemShapeType.Sphere;
-        shapeS.radius = 2.0f * scaleMultiplier;
+        shapeS.radius = 1.4f * scaleMultiplier;
 
-        psSlivers.emission.SetBursts(new ParticleSystem.Burst[] { new ParticleSystem.Burst(0.0f, 12) });
+        psSlivers.emission.SetBursts(new ParticleSystem.Burst[] { new ParticleSystem.Burst(0.0f, 26) });
 
         var dragS = psSlivers.limitVelocityOverLifetime;
         dragS.enabled = true;
@@ -547,8 +598,8 @@ public static class SpaceshipVFXTextures
                     toonDissolveFireMat.SetColor("_CoreColor", new Color(1.85f, 1.55f, 1.95f, 1.0f));
                     toonDissolveFireMat.SetColor("_RimColor", new Color(1.12f, 0.30f, 1.32f, 1.0f));
                     toonDissolveFireMat.SetFloat("_NoiseScale", 3.2f);
-                    toonDissolveFireMat.SetFloat("_EdgeWidth", 0.10f);
-                    toonDissolveFireMat.SetFloat("_WobbleAmp", 0.075f);
+                    toonDissolveFireMat.SetFloat("_EdgeWidth", 0.12f);
+                    toonDissolveFireMat.SetFloat("_WobbleAmp", 0.22f);
                 }
                 else
                 {
@@ -1077,7 +1128,7 @@ public static class SpaceshipVFXTextures
             {
                 float vx = (x / (float)(Size - 1)) * 2f - 1f;
                 float r = Mathf.Sqrt(vx * vx + vy * vy);
-                if (r < 0.58f)
+                if (r < 0.42f || r > 0.98f)
                 {
                     pixels[y * Size + x] = new Color(0f, 0f, 0f, 0f);
                     continue;
@@ -1085,16 +1136,16 @@ public static class SpaceshipVFXTextures
 
                 float ang = Mathf.Atan2(vy, vx) + Mathf.PI;
                 float u = ang / (Mathf.PI * 2f);
-                float radial = Mathf.InverseLerp(0.58f, 1.0f, r);
+                float radialIn = Mathf.InverseLerp(0.42f, 0.76f, r);
+                float radialOutFade = 1f - Mathf.SmoothStep(0.84f, 0.98f, r);
 
-                float n1 = ValueNoise(u * 48f + 3.1f, r * 1.1f + 0.7f);
-                float n2 = ValueNoise(u * 96f + 17.3f, r * 1.6f + 4.2f);
-                float streakRaw = n1 * 0.62f + n2 * 0.38f;
-                float streak = Mathf.SmoothStep(0.58f, 0.86f, streakRaw);
-                float edgeVignette = Mathf.Pow(radial, 2.2f) * 0.36f;
+                float n1 = ValueNoise(u * 64f + 3.1f, r * 0.9f + 0.7f);
+                float n2 = ValueNoise(u * 128f + 17.3f, r * 1.4f + 4.2f);
+                float streakRaw = n1 * 0.60f + n2 * 0.40f;
+                float streak = Mathf.SmoothStep(0.72f, 0.92f, streakRaw);
 
-                float alpha = Mathf.Clamp01(streak * Mathf.Pow(radial, 1.25f) * 0.92f + edgeVignette);
-                // Blend Electric Cyan (0.18, 0.95, 1.0) and Hot Neon Pink (1.0, 0.24, 0.78) by angle wave
+                float alpha = Mathf.Clamp01(streak * Mathf.Pow(radialIn, 1.3f) * radialOutFade * 0.85f);
+                if (alpha <= 0.002f) alpha = 0f;
                 float colorMix = 0.5f + 0.5f * Mathf.Sin(ang * 3f + n1 * 2.0f);
                 Color c = Color.Lerp(new Color(0.18f, 0.95f, 1.0f, alpha), new Color(1.0f, 0.24f, 0.78f, alpha), colorMix);
                 pixels[y * Size + x] = c;
@@ -1462,21 +1513,22 @@ public class SpaceshipOverdriveVFX : MonoBehaviour
         rootRect.offsetMax = Vector2.zero;
 
         Texture2D tex = SpaceshipVFXTextures.RadialSpeedlinesTex;
-        speedlinesLayerA = CreateSpeedlineLayer(screenOverlayRoot.transform, "Speedlines_A", tex, 1.15f);
-        speedlinesLayerB = CreateSpeedlineLayer(screenOverlayRoot.transform, "Speedlines_B", tex, 1.22f);
+        speedlinesLayerA = CreateSpeedlineLayer(screenOverlayRoot.transform, "Speedlines_A", tex, 2600f);
+        speedlinesLayerB = CreateSpeedlineLayer(screenOverlayRoot.transform, "Speedlines_B", tex, 2850f);
         screenOverlayRoot.SetActive(false);
     }
 
-    private static UnityEngine.UI.RawImage CreateSpeedlineLayer(Transform parent, string name, Texture2D tex, float scale)
+    private static UnityEngine.UI.RawImage CreateSpeedlineLayer(Transform parent, string name, Texture2D tex, float squareSize)
     {
         GameObject obj = new GameObject(name, typeof(RectTransform), typeof(UnityEngine.UI.RawImage));
         obj.transform.SetParent(parent, false);
         RectTransform rect = obj.GetComponent<RectTransform>();
-        rect.anchorMin = Vector2.zero;
-        rect.anchorMax = Vector2.one;
-        rect.offsetMin = Vector2.zero;
-        rect.offsetMax = Vector2.zero;
-        rect.localScale = Vector3.one * scale;
+        rect.anchorMin = new Vector2(0.5f, 0.5f);
+        rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = Vector2.zero;
+        rect.sizeDelta = new Vector2(squareSize, squareSize);
+        rect.localScale = Vector3.one;
 
         UnityEngine.UI.RawImage img = obj.GetComponent<UnityEngine.UI.RawImage>();
         img.texture = tex;
