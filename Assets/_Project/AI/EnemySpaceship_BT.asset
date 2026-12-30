@@ -1,0 +1,1815 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-7491487129518880895
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b27bb6d9a2c8d540a10dff10acc543e, type: 3}
+  m_Name: EnemySpaceship_BT Debug Info
+  m_EditorClassIdentifier: Unity.Behavior::Unity.Behavior.BehaviorGraphDebugInfo
+  m_CodeBreakPointsList: []
+--- !u!114 &-6680675726218017171
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c02bb70996b49eba31d0c206e28da24, type: 3}
+  m_Name: EnemySpaceship_BT Blackboard
+  m_EditorClassIdentifier: Unity.Behavior::Unity.Behavior.RuntimeBlackboardAsset
+  VersionTimestamp: 639339830738624218
+  AssetID:
+    m_Value0: 9576430389644769361
+    m_Value1: 17034238971012433466
+  m_Blackboard:
+    m_Variables:
+    - rid: 4034152762074202343
+    - rid: 4034152762298073089
+    - rid: 4034152762298073097
+    - rid: 4034152762298073128
+    - rid: 4034152762298073140
+    - rid: 4034152762298073154
+  m_SharedBlackboardVariableGuids: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 4034152762074202343
+      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 1
+          m_Value1: 0
+        Name: Self
+        m_Value: {fileID: 0}
+    - rid: 4034152762298073089
+      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 5237021620355652170
+          m_Value1: 14571346473188501453
+        Name: IsArriving
+        m_Value: 0
+    - rid: 4034152762298073097
+      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 187074824775426192
+          m_Value1: 11832938615982931514
+        Name: NeedsEvade
+        m_Value: 0
+    - rid: 4034152762298073128
+      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 6045133092895822434
+          m_Value1: 8150721879459068010
+        Name: HealthPercent
+        m_Value: 0
+    - rid: 4034152762298073140
+      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 3537923190510005601
+          m_Value1: 11665570278750281847
+        Name: DistToTarget
+        m_Value: 0
+    - rid: 4034152762298073154
+      type: {class: 'BlackboardVariable`1[[EnemyAITargetType, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 3750036762452618925
+          m_Value1: 5718045584259606536
+        Name: TargetType
+        m_Value: 0
+--- !u!114 &-3063077276037099377
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2dd922ae02c94c87a66e46a10a7319b9, type: 3}
+  m_Name: EnemySpaceship_BT Blackboard
+  m_EditorClassIdentifier: Unity.Behavior.Authoring::Unity.Behavior.BehaviorBlackboardAuthoringAsset
+  AssetID:
+    m_Value0: 9576430389644769361
+    m_Value1: 17034238971012433466
+  m_Variables:
+  - rid: 4034152762074202344
+  - rid: 4034152762298073088
+  - rid: 4034152762298073096
+  - rid: 4034152762298073127
+  - rid: 4034152762298073139
+  - rid: 4034152762298073153
+  m_VersionTimestamp: 639339830738624218
+  m_CommandBuffer:
+    m_Commands: []
+  m_RuntimeBlackboardAsset: {fileID: -6680675726218017171}
+  references:
+    version: 2
+    RefIds:
+    - rid: 4034152762074202344
+      type: {class: 'TypedVariableModel`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        ID:
+          m_Value0: 1
+          m_Value1: 0
+        Name: Self
+        IsExposed: 1
+        m_IsShared: 0
+        m_Value: {fileID: 0}
+    - rid: 4034152762298073088
+      type: {class: 'TypedVariableModel`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        ID:
+          m_Value0: 5237021620355652170
+          m_Value1: 14571346473188501453
+        Name: IsArriving
+        IsExposed: 1
+        m_IsShared: 0
+        m_Value: 0
+    - rid: 4034152762298073096
+      type: {class: 'TypedVariableModel`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        ID:
+          m_Value0: 187074824775426192
+          m_Value1: 11832938615982931514
+        Name: NeedsEvade
+        IsExposed: 1
+        m_IsShared: 0
+        m_Value: 0
+    - rid: 4034152762298073127
+      type: {class: 'TypedVariableModel`1[[System.Single, mscorlib]]', ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        ID:
+          m_Value0: 6045133092895822434
+          m_Value1: 8150721879459068010
+        Name: HealthPercent
+        IsExposed: 1
+        m_IsShared: 0
+        m_Value: 0
+    - rid: 4034152762298073139
+      type: {class: 'TypedVariableModel`1[[System.Single, mscorlib]]', ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        ID:
+          m_Value0: 3537923190510005601
+          m_Value1: 11665570278750281847
+        Name: DistToTarget
+        IsExposed: 1
+        m_IsShared: 0
+        m_Value: 0
+    - rid: 4034152762298073153
+      type: {class: 'TypedVariableModel`1[[EnemyAITargetType, Assembly-CSharp]]', ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        ID:
+          m_Value0: 3750036762452618925
+          m_Value1: 5718045584259606536
+        Name: TargetType
+        IsExposed: 1
+        m_IsShared: 0
+        m_Value: 0
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bad8f2220607dac4db5082ff333fafb8, type: 3}
+  m_Name: EnemySpaceship_BT
+  m_EditorClassIdentifier: Unity.Behavior.Authoring::Unity.Behavior.BehaviorAuthoringGraph
+  Blackboard: {fileID: -3063077276037099377}
+  m_Description: 
+  m_Nodes:
+  - rid: 4034152762074202345
+  - rid: 4034152762298073250
+  - rid: 4034152762298073255
+  - rid: 4034152762298073261
+  - rid: 4034152762298073286
+  - rid: 4034152762298073314
+  - rid: 4034152762298073402
+  - rid: 4034152762298073464
+  - rid: 4034152762298073477
+  - rid: 4034152762298073563
+  - rid: 4034152762298073578
+  - rid: 4034152762298073604
+  - rid: 4034152762298073621
+  - rid: 4034152762298073644
+  m_VersionTimestamp: 639340100136183203
+  m_SerializedVersion: 3
+  m_DebugInfo: {fileID: -7491487129518880895}
+  m_RuntimeGraph: {fileID: 912037447064018296}
+  AssetID:
+    m_Value0: 9576430389644769361
+    m_Value1: 17034238971012433466
+  Story:
+    Story: 
+    StoryVariableNames: []
+    Variables: []
+  m_NodeModelsInfo:
+  - Name: On Start
+    Story: 
+    RuntimeTypeString: Unity.Behavior.Start, Unity.Behavior, Version=0.0.0.0, Culture=neutral,
+      PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 3335272451348827663
+      m_Value1: 11549843281177505721
+    Variables: []
+    NamedChildren: []
+    IsPlaceholder: 0
+  - Name: Repeat
+    Story: 
+    RuntimeTypeString: Unity.Behavior.RepeaterModifier, Unity.Behavior, Version=0.0.0.0,
+      Culture=neutral, PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 3696095273264312494
+      m_Value1: 14191201703811421854
+    Variables: []
+    NamedChildren: []
+    IsPlaceholder: 0
+  - Name: Sequence
+    Story: 
+    RuntimeTypeString: Unity.Behavior.SequenceComposite, Unity.Behavior, Version=0.0.0.0,
+      Culture=neutral, PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 10181448252506100447
+      m_Value1: 8737116843063128493
+    Variables: []
+    NamedChildren: []
+    IsPlaceholder: 0
+  - Name: Sync Enemy Sensors
+    Story: 'Sync sensors for [Self] into [IsArriving], [NeedsEvade], [HealthPercent],
+      [DistToTarget], [TargetType]'
+    RuntimeTypeString: SyncEnemySensorsAction, Assembly-CSharp, Version=0.0.0.0,
+      Culture=neutral, PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 9892146573520122529
+      m_Value1: 120348661572178592
+    Variables:
+    - Name: Self
+      Type:
+        m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0,
+          Culture=neutral, PublicKeyToken=null
+      Tooltip: 
+    - Name: IsArriving
+      Type:
+        m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral,
+          PublicKeyToken=b77a5c561934e089
+      Tooltip: 
+    - Name: NeedsEvade
+      Type:
+        m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral,
+          PublicKeyToken=b77a5c561934e089
+      Tooltip: 
+    - Name: HealthPercent
+      Type:
+        m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
+          PublicKeyToken=b77a5c561934e089
+      Tooltip: 
+    - Name: DistToTarget
+      Type:
+        m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
+          PublicKeyToken=b77a5c561934e089
+      Tooltip: 
+    - Name: TargetType
+      Type:
+        m_SerializableType: EnemyAITargetType, Assembly-CSharp, Version=0.0.0.0,
+          Culture=neutral, PublicKeyToken=null
+      Tooltip: 
+    NamedChildren: []
+    IsPlaceholder: 0
+  - Name: Try In Order
+    Story: 
+    RuntimeTypeString: Unity.Behavior.SelectorComposite, Unity.Behavior, Version=0.0.0.0,
+      Culture=neutral, PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 11477120919463386923
+      m_Value1: 7730102824742023565
+    Variables: []
+    NamedChildren: []
+    IsPlaceholder: 0
+  - Name: Conditional Guard (Action)
+    Story: 
+    RuntimeTypeString: Unity.Behavior.ConditionalGuardAction, Unity.Behavior, Version=0.0.0.0,
+      Culture=neutral, PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 10845871997924083670
+      m_Value1: 4041440894818793834
+    Variables: []
+    NamedChildren: []
+    IsPlaceholder: 0
+  - Name: Wait Jumpspace Arrival
+    Story: '[Self] completes Jumpspace arrival'
+    RuntimeTypeString: WaitJumpspaceArrivalAction, Assembly-CSharp, Version=0.0.0.0,
+      Culture=neutral, PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 9892146573520122529
+      m_Value1: 192406255610106528
+    Variables:
+    - Name: Self
+      Type:
+        m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0,
+          Culture=neutral, PublicKeyToken=null
+      Tooltip: 
+    - Name: IsArriving
+      Type:
+        m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral,
+          PublicKeyToken=b77a5c561934e089
+      Tooltip: 
+    NamedChildren: []
+    IsPlaceholder: 0
+  - Name: Evade Maneuver
+    Story: '[Self] executes 3D evade maneuver'
+    RuntimeTypeString: EvadeManeuverAction, Assembly-CSharp, Version=0.0.0.0, Culture=neutral,
+      PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 9892146573520122529
+      m_Value1: 336521443685962400
+    Variables:
+    - Name: Self
+      Type:
+        m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0,
+          Culture=neutral, PublicKeyToken=null
+      Tooltip: 
+    - Name: NeedsEvade
+      Type:
+        m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral,
+          PublicKeyToken=b77a5c561934e089
+      Tooltip: 
+    NamedChildren: []
+    IsPlaceholder: 0
+  - Name: Evaluate Tactical Target
+    Story: '[Self] evaluates best tactical [TargetType]'
+    RuntimeTypeString: EvaluateTacticalTargetAction, Assembly-CSharp, Version=0.0.0.0,
+      Culture=neutral, PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 9892146573520122529
+      m_Value1: 264463849648034464
+    Variables:
+    - Name: Self
+      Type:
+        m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0,
+          Culture=neutral, PublicKeyToken=null
+      Tooltip: 
+    - Name: TargetType
+      Type:
+        m_SerializableType: EnemyAITargetType, Assembly-CSharp, Version=0.0.0.0,
+          Culture=neutral, PublicKeyToken=null
+      Tooltip: 
+    NamedChildren: []
+    IsPlaceholder: 0
+  - Name: Attack Run And Fire
+    Story: '[Self] executes attack run for [CycleDuration] s'
+    RuntimeTypeString: AttackRunAndFireAction, Assembly-CSharp, Version=0.0.0.0,
+      Culture=neutral, PublicKeyToken=null
+    RuntimeTypeID:
+      m_Value0: 9892146573520122529
+      m_Value1: 408579037723890336
+    Variables:
+    - Name: Self
+      Type:
+        m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0,
+          Culture=neutral, PublicKeyToken=null
+      Tooltip: 
+    - Name: CycleDuration
+      Type:
+        m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
+          PublicKeyToken=b77a5c561934e089
+      Tooltip: 
+    - Name: NeedsEvade
+      Type:
+        m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral,
+          PublicKeyToken=b77a5c561934e089
+      Tooltip: 
+    NamedChildren: []
+    IsPlaceholder: 0
+  m_Blackboards: []
+  m_MainBlackboardAuthoringAsset: {fileID: -3063077276037099377}
+  m_CommandBuffer:
+    m_Commands: []
+  m_SubgraphsInfo: []
+  m_BlackboardMissingManagedRef: 0
+  m_GraphMissingManagedRef: 0
+  m_HasMissingTypeInManagedRef: 0
+  m_EnumDependencyCache:
+    Entries:
+    - EnumTypeId: EnemyAITargetType, Assembly-CSharp
+      SignatureHash: b66bb7117bf088a355d540ea8706db2b
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
+    - rid: 4034152762074202345
+      type: {class: StartNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 0, y: 0}
+        ID:
+          m_Value0: 8201304729691945399
+          m_Value1: 4974317476232421997
+        Parents: []
+        PortModels:
+        - rid: 4034152762074202346
+        NodeType:
+          m_SerializableType: Unity.Behavior.Start, Unity.Behavior, Version=0.0.0.0,
+            Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 3335272451348827663
+          m_Value1: 11549843281177505721
+        m_FieldValues: []
+        Repeat: 1
+        AllowMultipleRepeatsPerTick: 0
+    - rid: 4034152762074202346
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 4034152762074202345
+        m_Connections:
+        - rid: 4034152762298073251
+    - rid: 4034152762298073250
+      type: {class: RepeatNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 0.75303036, y: 119.492775}
+        ID:
+          m_Value0: 15442743873603311903
+          m_Value1: 9821344390199902934
+        Parents: []
+        PortModels:
+        - rid: 4034152762298073251
+        - rid: 4034152762298073252
+        NodeType:
+          m_SerializableType: Unity.Behavior.RepeaterModifier, Unity.Behavior, Version=0.0.0.0,
+            Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 3696095273264312494
+          m_Value1: 14191201703811421854
+        m_FieldValues: []
+        AllowMultipleRepeatsPerTick: 0
+        <ConditionModels>k__BackingField: []
+        <RequiresAllConditionsTrue>k__BackingField: 0
+        <ShouldTruncateNodeUI>k__BackingField: 0
+        m_RepeatMode: 0
+        <ObserverType>k__BackingField: 0
+        <ReturnFailureOnConditionFail>k__BackingField: 1
+    - rid: 4034152762298073251
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 4034152762298073250
+        m_Connections:
+        - rid: 4034152762074202346
+    - rid: 4034152762298073252
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 4034152762298073250
+        m_Connections:
+        - rid: 4034152762298073256
+    - rid: 4034152762298073255
+      type: {class: CompositeNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 0.7530989, y: 230.23308}
+        ID:
+          m_Value0: 14834693088283805922
+          m_Value1: 6613102194956270270
+        Parents: []
+        PortModels:
+        - rid: 4034152762298073256
+        - rid: 4034152762298073257
+        NodeType:
+          m_SerializableType: Unity.Behavior.SequenceComposite, Unity.Behavior, Version=0.0.0.0,
+            Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 10181448252506100447
+          m_Value1: 8737116843063128493
+        m_FieldValues: []
+    - rid: 4034152762298073256
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 4034152762298073255
+        m_Connections:
+        - rid: 4034152762298073252
+    - rid: 4034152762298073257
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 4034152762298073255
+        m_Connections:
+        - rid: 4034152762298073262
+        - rid: 4034152762298073287
+    - rid: 4034152762298073261
+      type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: -338.02518, y: 377.40134}
+        ID:
+          m_Value0: 2929247788955821935
+          m_Value1: 6612357794268026946
+        Parents: []
+        PortModels:
+        - rid: 4034152762298073262
+        - rid: 4034152762298073263
+        NodeType:
+          m_SerializableType: SyncEnemySensorsAction, Assembly-CSharp, Version=0.0.0.0,
+            Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 9892146573520122529
+          m_Value1: 120348661572178592
+        m_FieldValues:
+        - rid: 4034152762298073264
+        - rid: 4034152762298073265
+        - rid: 4034152762298073266
+        - rid: 4034152762298073267
+        - rid: 4034152762298073268
+        - rid: 4034152762298073269
+    - rid: 4034152762298073262
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 4034152762298073261
+        m_Connections:
+        - rid: 4034152762298073257
+    - rid: 4034152762298073263
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 4034152762298073261
+        m_Connections: []
+    - rid: 4034152762298073264
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: Self
+        Type:
+          m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0,
+            Culture=neutral, PublicKeyToken=null
+        LocalValue:
+          rid: 4034152762298073270
+        LinkedVariable:
+          rid: 4034152762298073271
+    - rid: 4034152762298073265
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: IsArriving
+        Type:
+          m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        LocalValue:
+          rid: 4034152762298073272
+        LinkedVariable:
+          rid: 4034152762298073273
+    - rid: 4034152762298073266
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: NeedsEvade
+        Type:
+          m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        LocalValue:
+          rid: 4034152762298073274
+        LinkedVariable:
+          rid: 4034152762298073275
+    - rid: 4034152762298073267
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: HealthPercent
+        Type:
+          m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        LocalValue:
+          rid: 4034152762298073276
+        LinkedVariable:
+          rid: 4034152762298073277
+    - rid: 4034152762298073268
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: DistToTarget
+        Type:
+          m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        LocalValue:
+          rid: 4034152762298073278
+        LinkedVariable:
+          rid: 4034152762298073279
+    - rid: 4034152762298073269
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: TargetType
+        Type:
+          m_SerializableType: EnemyAITargetType, Assembly-CSharp, Version=0.0.0.0,
+            Culture=neutral, PublicKeyToken=null
+        LocalValue:
+          rid: 4034152762298073280
+        LinkedVariable:
+          rid: 4034152762298073394
+    - rid: 4034152762298073270
+      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 4034152762298073271
+      type: {class: 'TypedVariableModel`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        ID:
+          m_Value0: 1
+          m_Value1: 0
+        Name: Self
+        IsExposed: 1
+        m_IsShared: 0
+        m_Value: {fileID: 0}
+    - rid: 4034152762298073272
+      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 4034152762298073273
+      type: {class: 'TypedVariableModel`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        ID:
+          m_Value0: 5237021620355652170
+          m_Value1: 14571346473188501453
+        Name: IsArriving
+        IsExposed: 1
+        m_IsShared: 0
+        m_Value: 0
+    - rid: 4034152762298073274
+      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 4034152762298073275
+      type: {class: 'TypedVariableModel`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        ID:
+          m_Value0: 187074824775426192
+          m_Value1: 11832938615982931514
+        Name: NeedsEvade
+        IsExposed: 1
+        m_IsShared: 0
+        m_Value: 0
+    - rid: 4034152762298073276
+      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 4034152762298073277
+      type: {class: 'TypedVariableModel`1[[System.Single, mscorlib]]', ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        ID:
+          m_Value0: 6045133092895822434
+          m_Value1: 8150721879459068010
+        Name: HealthPercent
+        IsExposed: 1
+        m_IsShared: 0
+        m_Value: 0
+    - rid: 4034152762298073278
+      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 4034152762298073279
+      type: {class: 'TypedVariableModel`1[[System.Single, mscorlib]]', ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        ID:
+          m_Value0: 3537923190510005601
+          m_Value1: 11665570278750281847
+        Name: DistToTarget
+        IsExposed: 1
+        m_IsShared: 0
+        m_Value: 0
+    - rid: 4034152762298073280
+      type: {class: 'BlackboardVariable`1[[EnemyAITargetType, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 4034152762298073286
+      type: {class: CompositeNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 290.71786, y: 374.48712}
+        ID:
+          m_Value0: 14020801134423952647
+          m_Value1: 15881472586090002970
+        Parents: []
+        PortModels:
+        - rid: 4034152762298073287
+        - rid: 4034152762298073288
+        NodeType:
+          m_SerializableType: Unity.Behavior.SelectorComposite, Unity.Behavior, Version=0.0.0.0,
+            Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 11477120919463386923
+          m_Value1: 7730102824742023565
+        m_FieldValues: []
+    - rid: 4034152762298073287
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 4034152762298073286
+        m_Connections:
+        - rid: 4034152762298073257
+    - rid: 4034152762298073288
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 4034152762298073286
+        m_Connections:
+        - rid: 4034152762298073564
+        - rid: 4034152762298073605
+        - rid: 4034152762298073465
+    - rid: 4034152762298073314
+      type: {class: ConditionalGuardNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 4.1606483, y: 525.45856}
+        ID:
+          m_Value0: 16683702586795692570
+          m_Value1: 375444693766752210
+        Parents:
+        - rid: 4034152762298073563
+        PortModels:
+        - rid: 4034152762298073315
+        - rid: 4034152762298073316
+        NodeType:
+          m_SerializableType: Unity.Behavior.ConditionalGuardAction, Unity.Behavior,
+            Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 10845871997924083670
+          m_Value1: 4041440894818793834
+        m_FieldValues: []
+        m_Mode: 0
+        <ConditionModels>k__BackingField:
+        - rid: 4034152762298073349
+        <RequiresAllConditionsTrue>k__BackingField: 0
+        <ShouldTruncateNodeUI>k__BackingField: 0
+        <ObserverType>k__BackingField: 0
+    - rid: 4034152762298073315
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 4034152762298073314
+        m_Connections: []
+    - rid: 4034152762298073316
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 4034152762298073314
+        m_Connections: []
+    - rid: 4034152762298073349
+      type: {class: ConditionModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        ConditionType:
+          m_SerializableType: Unity.Behavior.VariableComparisonCondition, Unity.Behavior,
+            Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        ConditionTypeID:
+          m_Value0: 4706153636540939941
+          m_Value1: 1154942553909992356
+        NodeModel:
+          rid: 4034152762298073314
+        m_FieldValues:
+        - rid: 4034152762298073350
+        - rid: 4034152762298073351
+        - rid: 4034152762298073808
+        OperatorFieldModel:
+          rid: 4034152762298073351
+    - rid: 4034152762298073350
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: Variable
+        Type:
+          m_SerializableType: System.Object, mscorlib, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        LocalValue:
+          rid: 4034152762298073809
+        LinkedVariable:
+          rid: 4034152762298073273
+    - rid: 4034152762298073351
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: Operator
+        Type:
+          m_SerializableType: Unity.Behavior.ConditionOperator, Unity.Behavior, Version=0.0.0.0,
+            Culture=neutral, PublicKeyToken=null
+        LocalValue:
+          rid: 4034152762298073354
+        LinkedVariable:
+          rid: -2
+    - rid: 4034152762298073354
+      type: {class: 'BlackboardVariable`1[[Unity.Behavior.ConditionOperator, Unity.Behavior]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 4034152762298073394
+      type: {class: 'TypedVariableModel`1[[EnemyAITargetType, Assembly-CSharp]]', ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        ID:
+          m_Value0: 3750036762452618925
+          m_Value1: 5718045584259606536
+        Name: TargetType
+        IsExposed: 1
+        m_IsShared: 0
+        m_Value: 0
+    - rid: 4034152762298073402
+      type: {class: ConditionalGuardNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 291.31354, y: 528.29596}
+        ID:
+          m_Value0: 6184556149408508658
+          m_Value1: 7577369510045357437
+        Parents:
+        - rid: 4034152762298073604
+        PortModels:
+        - rid: 4034152762298073403
+        - rid: 4034152762298073404
+        NodeType:
+          m_SerializableType: Unity.Behavior.ConditionalGuardAction, Unity.Behavior,
+            Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 10845871997924083670
+          m_Value1: 4041440894818793834
+        m_FieldValues: []
+        m_Mode: 0
+        <ConditionModels>k__BackingField:
+        - rid: 4034152762298073413
+        <RequiresAllConditionsTrue>k__BackingField: 0
+        <ShouldTruncateNodeUI>k__BackingField: 0
+        <ObserverType>k__BackingField: 0
+    - rid: 4034152762298073403
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 4034152762298073402
+        m_Connections: []
+    - rid: 4034152762298073404
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 4034152762298073402
+        m_Connections: []
+    - rid: 4034152762298073413
+      type: {class: ConditionModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        ConditionType:
+          m_SerializableType: Unity.Behavior.VariableComparisonCondition, Unity.Behavior,
+            Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+        ConditionTypeID:
+          m_Value0: 4706153636540939941
+          m_Value1: 1154942553909992356
+        NodeModel:
+          rid: 4034152762298073402
+        m_FieldValues:
+        - rid: 4034152762298073414
+        - rid: 4034152762298073415
+        - rid: 4034152762298073436
+        OperatorFieldModel:
+          rid: 4034152762298073415
+    - rid: 4034152762298073414
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: Variable
+        Type:
+          m_SerializableType: System.Object, mscorlib, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        LocalValue:
+          rid: 4034152762298073437
+        LinkedVariable:
+          rid: 4034152762298073275
+    - rid: 4034152762298073415
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: Operator
+        Type:
+          m_SerializableType: Unity.Behavior.ConditionOperator, Unity.Behavior, Version=0.0.0.0,
+            Culture=neutral, PublicKeyToken=null
+        LocalValue:
+          rid: 4034152762298073418
+        LinkedVariable:
+          rid: -2
+    - rid: 4034152762298073418
+      type: {class: 'BlackboardVariable`1[[Unity.Behavior.ConditionOperator, Unity.Behavior]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 4034152762298073436
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: ComparisonValue
+        Type:
+          m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        LocalValue:
+          rid: 4034152762298073438
+        LinkedVariable:
+          rid: -2
+    - rid: 4034152762298073437
+      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 4034152762298073438
+      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 1
+    - rid: 4034152762298073464
+      type: {class: CompositeNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 602.31323, y: 527.3024}
+        ID:
+          m_Value0: 15112381509093821832
+          m_Value1: 1965509759420293616
+        Parents: []
+        PortModels:
+        - rid: 4034152762298073465
+        - rid: 4034152762298073466
+        NodeType:
+          m_SerializableType: Unity.Behavior.SequenceComposite, Unity.Behavior, Version=0.0.0.0,
+            Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 10181448252506100447
+          m_Value1: 8737116843063128493
+        m_FieldValues: []
+    - rid: 4034152762298073465
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 4034152762298073464
+        m_Connections:
+        - rid: 4034152762298073288
+    - rid: 4034152762298073466
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 4034152762298073464
+        m_Connections:
+        - rid: 4034152762298073622
+        - rid: 4034152762298073645
+    - rid: 4034152762298073477
+      type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 5.8332915, y: 561.82043}
+        ID:
+          m_Value0: 12879838666735301937
+          m_Value1: 8145178158082232250
+        Parents:
+        - rid: 4034152762298073563
+        PortModels:
+        - rid: 4034152762298073478
+        - rid: 4034152762298073479
+        NodeType:
+          m_SerializableType: WaitJumpspaceArrivalAction, Assembly-CSharp, Version=0.0.0.0,
+            Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 9892146573520122529
+          m_Value1: 192406255610106528
+        m_FieldValues:
+        - rid: 4034152762298073480
+        - rid: 4034152762298073481
+    - rid: 4034152762298073478
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 4034152762298073477
+        m_Connections: []
+    - rid: 4034152762298073479
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 4034152762298073477
+        m_Connections: []
+    - rid: 4034152762298073480
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: Self
+        Type:
+          m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0,
+            Culture=neutral, PublicKeyToken=null
+        LocalValue:
+          rid: 4034152762298073482
+        LinkedVariable:
+          rid: 4034152762298073271
+    - rid: 4034152762298073481
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: IsArriving
+        Type:
+          m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        LocalValue:
+          rid: 4034152762298073483
+        LinkedVariable:
+          rid: 4034152762298073273
+    - rid: 4034152762298073482
+      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 4034152762298073483
+      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 4034152762298073563
+      type: {class: SequenceNodeModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        Position: {x: -5.190724, y: 528.0089}
+        ID:
+          m_Value0: 13136580442947157820
+          m_Value1: 13554006056238431246
+        Parents: []
+        PortModels:
+        - rid: 4034152762298073564
+        - rid: 4034152762298073565
+        Nodes:
+        - rid: 4034152762298073314
+        - rid: 4034152762298073477
+    - rid: 4034152762298073564
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 4034152762298073563
+        m_Connections:
+        - rid: 4034152762298073288
+    - rid: 4034152762298073565
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 4034152762298073563
+        m_Connections: []
+    - rid: 4034152762298073578
+      type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 283.0514, y: 558.7777}
+        ID:
+          m_Value0: 14749172591271635394
+          m_Value1: 11162059823672748270
+        Parents:
+        - rid: 4034152762298073604
+        PortModels:
+        - rid: 4034152762298073579
+        - rid: 4034152762298073580
+        NodeType:
+          m_SerializableType: EvadeManeuverAction, Assembly-CSharp, Version=0.0.0.0,
+            Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 9892146573520122529
+          m_Value1: 336521443685962400
+        m_FieldValues:
+        - rid: 4034152762298073581
+        - rid: 4034152762298073582
+    - rid: 4034152762298073579
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 4034152762298073578
+        m_Connections: []
+    - rid: 4034152762298073580
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 4034152762298073578
+        m_Connections: []
+    - rid: 4034152762298073581
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: Self
+        Type:
+          m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0,
+            Culture=neutral, PublicKeyToken=null
+        LocalValue:
+          rid: 4034152762298073583
+        LinkedVariable:
+          rid: 4034152762298073271
+    - rid: 4034152762298073582
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: NeedsEvade
+        Type:
+          m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        LocalValue:
+          rid: 4034152762298073584
+        LinkedVariable:
+          rid: 4034152762298073275
+    - rid: 4034152762298073583
+      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 4034152762298073584
+      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 4034152762298073604
+      type: {class: SequenceNodeModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        Position: {x: 291.31354, y: 528.29596}
+        ID:
+          m_Value0: 15683029579186106919
+          m_Value1: 12202781364302120599
+        Parents: []
+        PortModels:
+        - rid: 4034152762298073605
+        - rid: 4034152762298073606
+        Nodes:
+        - rid: 4034152762298073402
+        - rid: 4034152762298073578
+    - rid: 4034152762298073605
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 4034152762298073604
+        m_Connections:
+        - rid: 4034152762298073288
+    - rid: 4034152762298073606
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 4034152762298073604
+        m_Connections: []
+    - rid: 4034152762298073621
+      type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 495.4418, y: 700.40906}
+        ID:
+          m_Value0: 7801543952480404163
+          m_Value1: 232590966818533146
+        Parents: []
+        PortModels:
+        - rid: 4034152762298073622
+        - rid: 4034152762298073623
+        NodeType:
+          m_SerializableType: EvaluateTacticalTargetAction, Assembly-CSharp, Version=0.0.0.0,
+            Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 9892146573520122529
+          m_Value1: 264463849648034464
+        m_FieldValues:
+        - rid: 4034152762298073624
+        - rid: 4034152762298073625
+    - rid: 4034152762298073622
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 4034152762298073621
+        m_Connections:
+        - rid: 4034152762298073466
+    - rid: 4034152762298073623
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 4034152762298073621
+        m_Connections: []
+    - rid: 4034152762298073624
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: Self
+        Type:
+          m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0,
+            Culture=neutral, PublicKeyToken=null
+        LocalValue:
+          rid: 4034152762298073626
+        LinkedVariable:
+          rid: 4034152762298073271
+    - rid: 4034152762298073625
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: TargetType
+        Type:
+          m_SerializableType: EnemyAITargetType, Assembly-CSharp, Version=0.0.0.0,
+            Culture=neutral, PublicKeyToken=null
+        LocalValue:
+          rid: 4034152762298073627
+        LinkedVariable:
+          rid: 4034152762298073394
+    - rid: 4034152762298073626
+      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 4034152762298073627
+      type: {class: 'BlackboardVariable`1[[EnemyAITargetType, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 4034152762298073644
+      type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        Position: {x: 784.93286, y: 698.22687}
+        ID:
+          m_Value0: 17266698535596311308
+          m_Value1: 10835680261872769428
+        Parents: []
+        PortModels:
+        - rid: 4034152762298073645
+        - rid: 4034152762298073646
+        NodeType:
+          m_SerializableType: AttackRunAndFireAction, Assembly-CSharp, Version=0.0.0.0,
+            Culture=neutral, PublicKeyToken=null
+        NodeTypeID:
+          m_Value0: 9892146573520122529
+          m_Value1: 408579037723890336
+        m_FieldValues:
+        - rid: 4034152762298073647
+        - rid: 4034152762298073648
+        - rid: 4034152762298073649
+    - rid: 4034152762298073645
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 4034152762298073644
+        m_Connections:
+        - rid: 4034152762298073466
+    - rid: 4034152762298073646
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 4034152762298073644
+        m_Connections: []
+    - rid: 4034152762298073647
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: Self
+        Type:
+          m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0,
+            Culture=neutral, PublicKeyToken=null
+        LocalValue:
+          rid: 4034152762298073650
+        LinkedVariable:
+          rid: 4034152762298073271
+    - rid: 4034152762298073648
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: CycleDuration
+        Type:
+          m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        LocalValue:
+          rid: 4034152762298073651
+        LinkedVariable:
+          rid: -2
+    - rid: 4034152762298073649
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: NeedsEvade
+        Type:
+          m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        LocalValue:
+          rid: 4034152762298073652
+        LinkedVariable:
+          rid: 4034152762298073275
+    - rid: 4034152762298073650
+      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: {fileID: 0}
+    - rid: 4034152762298073651
+      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 2.2
+    - rid: 4034152762298073652
+      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 4034152762298073808
+      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
+      data:
+        FieldName: ComparisonValue
+        Type:
+          m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        LocalValue:
+          rid: 4034152762298073810
+        LinkedVariable:
+          rid: -2
+    - rid: 4034152762298073809
+      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 4034152762298073810
+      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 1
+--- !u!114 &912037447064018296
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db920e62f70f420bb33c771449926fa4, type: 3}
+  m_Name: EnemySpaceship_BT
+  m_EditorClassIdentifier: Unity.Behavior::Unity.Behavior.BehaviorGraph
+  Graphs:
+  - rid: 4034152762074202347
+  m_DebugInfo: {fileID: -7491487129518880895}
+  m_WasCompileWithPlaceholderNode: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
+    - rid: 4034152762074202347
+      type: {class: BehaviorGraphModule, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        AuthoringAssetID:
+          m_Value0: 9576430389644769361
+          m_Value1: 17034238971012433466
+        m_DebugInfo: {fileID: -7491487129518880895}
+        BlackboardReference:
+          rid: 4034152762074202348
+        BlackboardGroupReferences: []
+        Root:
+          rid: 4034152763677737221
+        m_VersionTimestamp: 639340100136183203
+    - rid: 4034152762074202348
+      type: {class: BlackboardReference, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        m_Blackboard:
+          rid: 4034152762074202350
+        m_Source: {fileID: -6680675726218017171}
+    - rid: 4034152762074202350
+      type: {class: Blackboard, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        m_Variables:
+        - rid: 4034152762298073587
+        - rid: 4034152762298073588
+        - rid: 4034152762298073589
+        - rid: 4034152762298073590
+        - rid: 4034152762298073591
+        - rid: 4034152762298073592
+    - rid: 4034152762298073587
+      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 1
+          m_Value1: 0
+        Name: Self
+        m_Value: {fileID: 0}
+    - rid: 4034152762298073588
+      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 5237021620355652170
+          m_Value1: 14571346473188501453
+        Name: IsArriving
+        m_Value: 0
+    - rid: 4034152762298073589
+      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 187074824775426192
+          m_Value1: 11832938615982931514
+        Name: NeedsEvade
+        m_Value: 0
+    - rid: 4034152762298073590
+      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 6045133092895822434
+          m_Value1: 8150721879459068010
+        Name: HealthPercent
+        m_Value: 0
+    - rid: 4034152762298073591
+      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 3537923190510005601
+          m_Value1: 11665570278750281847
+        Name: DistToTarget
+        m_Value: 0
+    - rid: 4034152762298073592
+      type: {class: 'BlackboardVariable`1[[EnemyAITargetType, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 3750036762452618925
+          m_Value1: 5718045584259606536
+        Name: TargetType
+        m_Value: 0
+    - rid: 4034152763677737221
+      type: {class: Start, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 8201304729691945399
+          m_Value1: 4974317476232421997
+        Graph:
+          rid: 4034152762074202347
+        m_Parent:
+          rid: -2
+        m_Child:
+          rid: 4034152763677737222
+        Repeat: 1
+        AllowMultipleRepeatsPerTick: 0
+    - rid: 4034152763677737222
+      type: {class: RepeaterModifier, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 15442743873603311903
+          m_Value1: 9821344390199902934
+        Graph:
+          rid: 4034152762074202347
+        m_Parent:
+          rid: 4034152763677737221
+        m_Child:
+          rid: 4034152763677737223
+        m_AllowMultipleRepeatsPerTick: 0
+    - rid: 4034152763677737223
+      type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 14834693088283805922
+          m_Value1: 6613102194956270270
+        Graph:
+          rid: 4034152762074202347
+        m_Parent:
+          rid: 4034152763677737222
+        m_Children:
+        - rid: 4034152763677737224
+        - rid: 4034152763677737225
+        m_RegisteredObservers: []
+    - rid: 4034152763677737224
+      type: {class: SyncEnemySensorsAction, ns: , asm: Assembly-CSharp}
+      data:
+        ID:
+          m_Value0: 2929247788955821935
+          m_Value1: 6612357794268026946
+        Graph:
+          rid: 4034152762074202347
+        m_Parent:
+          rid: 4034152763677737223
+        Self:
+          rid: 4034152762298073587
+        IsArriving:
+          rid: 4034152762298073588
+        NeedsEvade:
+          rid: 4034152762298073589
+        HealthPercent:
+          rid: 4034152762298073590
+        DistToTarget:
+          rid: 4034152762298073591
+        TargetType:
+          rid: 4034152762298073592
+    - rid: 4034152763677737225
+      type: {class: SelectorComposite, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 14020801134423952647
+          m_Value1: 15881472586090002970
+        Graph:
+          rid: 4034152762074202347
+        m_Parent:
+          rid: 4034152763677737223
+        m_Children:
+        - rid: 4034152763677737226
+        - rid: 4034152763677737227
+        - rid: 4034152763677737228
+        m_RegisteredObservers: []
+    - rid: 4034152763677737226
+      type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 13136580442947157820
+          m_Value1: 13554006056238431246
+        Graph:
+          rid: 4034152762074202347
+        m_Parent:
+          rid: 4034152763677737225
+        m_Children:
+        - rid: 4034152763677737229
+        - rid: 4034152763677737230
+        m_RegisteredObservers: []
+    - rid: 4034152763677737227
+      type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 15683029579186106919
+          m_Value1: 12202781364302120599
+        Graph:
+          rid: 4034152762074202347
+        m_Parent:
+          rid: 4034152763677737225
+        m_Children:
+        - rid: 4034152763677737231
+        - rid: 4034152763677737232
+        m_RegisteredObservers: []
+    - rid: 4034152763677737228
+      type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 15112381509093821832
+          m_Value1: 1965509759420293616
+        Graph:
+          rid: 4034152762074202347
+        m_Parent:
+          rid: 4034152763677737225
+        m_Children:
+        - rid: 4034152763677737233
+        - rid: 4034152763677737234
+        m_RegisteredObservers: []
+    - rid: 4034152763677737229
+      type: {class: ConditionalGuardAction, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 16683702586795692570
+          m_Value1: 375444693766752210
+        Graph:
+          rid: 4034152762074202347
+        m_Parent:
+          rid: 4034152763677737226
+        m_Conditions:
+        - rid: 4034152763677737235
+        m_RequiresAllConditions: 0
+    - rid: 4034152763677737230
+      type: {class: WaitJumpspaceArrivalAction, ns: , asm: Assembly-CSharp}
+      data:
+        ID:
+          m_Value0: 12879838666735301937
+          m_Value1: 8145178158082232250
+        Graph:
+          rid: 4034152762074202347
+        m_Parent:
+          rid: 4034152763677737226
+        Self:
+          rid: 4034152762298073587
+        IsArriving:
+          rid: 4034152762298073588
+    - rid: 4034152763677737231
+      type: {class: ConditionalGuardAction, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 6184556149408508658
+          m_Value1: 7577369510045357437
+        Graph:
+          rid: 4034152762074202347
+        m_Parent:
+          rid: 4034152763677737227
+        m_Conditions:
+        - rid: 4034152763677737236
+        m_RequiresAllConditions: 0
+    - rid: 4034152763677737232
+      type: {class: EvadeManeuverAction, ns: , asm: Assembly-CSharp}
+      data:
+        ID:
+          m_Value0: 14749172591271635394
+          m_Value1: 11162059823672748270
+        Graph:
+          rid: 4034152762074202347
+        m_Parent:
+          rid: 4034152763677737227
+        Self:
+          rid: 4034152762298073587
+        NeedsEvade:
+          rid: 4034152762298073589
+    - rid: 4034152763677737233
+      type: {class: EvaluateTacticalTargetAction, ns: , asm: Assembly-CSharp}
+      data:
+        ID:
+          m_Value0: 7801543952480404163
+          m_Value1: 232590966818533146
+        Graph:
+          rid: 4034152762074202347
+        m_Parent:
+          rid: 4034152763677737228
+        Self:
+          rid: 4034152762298073587
+        TargetType:
+          rid: 4034152762298073592
+    - rid: 4034152763677737234
+      type: {class: AttackRunAndFireAction, ns: , asm: Assembly-CSharp}
+      data:
+        ID:
+          m_Value0: 17266698535596311308
+          m_Value1: 10835680261872769428
+        Graph:
+          rid: 4034152762074202347
+        m_Parent:
+          rid: 4034152763677737228
+        Self:
+          rid: 4034152762298073587
+        CycleDuration:
+          rid: 4034152763677737237
+        NeedsEvade:
+          rid: 4034152762298073589
+    - rid: 4034152763677737235
+      type: {class: VariableComparisonCondition, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        Graph:
+          rid: 4034152762074202347
+        Variable:
+          rid: 4034152762298073588
+        Operator:
+          rid: 4034152763677737238
+        ComparisonValue:
+          rid: 4034152763677737239
+    - rid: 4034152763677737236
+      type: {class: VariableComparisonCondition, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        Graph:
+          rid: 4034152762074202347
+        Variable:
+          rid: 4034152762298073589
+        Operator:
+          rid: 4034152763677737240
+        ComparisonValue:
+          rid: 4034152763677737241
+    - rid: 4034152763677737237
+      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 2.2
+    - rid: 4034152763677737238
+      type: {class: 'BlackboardVariable`1[[Unity.Behavior.ConditionOperator, Unity.Behavior]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 4034152763677737239
+      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 1
+    - rid: 4034152763677737240
+      type: {class: 'BlackboardVariable`1[[Unity.Behavior.ConditionOperator, Unity.Behavior]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 0
+    - rid: 4034152763677737241
+      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 0
+          m_Value1: 0
+        Name: 
+        m_Value: 1
