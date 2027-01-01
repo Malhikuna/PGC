@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bcd3d2e87d97fc147b4027a03ec3e06c, type: 3}
+  m_Name: Upgrade_MiningIndividualEfficiency
+  m_EditorClassIdentifier: Assembly-CSharp::SpaceDorr.Progression.UpgradeTrackSO
+  m_trackId: upgrade_mining_individual
+  m_displayName: Drill Efficiency (Individual)
+  m_scope: 1
+  m_costPerLevel: b4000000680100006c020000e8030000
+  m_bonusValuePerLevel:
+  - 0.25
+  - 0.55
+  - 0.9
+  - 1.35
+  m_conversionDurationSeconds: 120

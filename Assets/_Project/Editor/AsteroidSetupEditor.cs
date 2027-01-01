@@ -31,6 +31,7 @@ namespace SpaceDorr.Editor
                 SpaceSkyboxEditor.EnsureCosmicSkyboxesIfNeeded();
                 PrefabSetupEditor.EnsureMiningOutpostPrefabIfNeeded();
                 PrefabSetupEditor.EnsureAlienCarbinePrefabIfNeeded();
+                PrefabSetupEditor.EnsureManagementTerminalPrefabIfNeeded();
             };
         }
 

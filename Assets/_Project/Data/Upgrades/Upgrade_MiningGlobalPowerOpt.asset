@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bcd3d2e87d97fc147b4027a03ec3e06c, type: 3}
+  m_Name: Upgrade_MiningGlobalPowerOpt
+  m_EditorClassIdentifier: Assembly-CSharp::SpaceDorr.Progression.UpgradeTrackSO
+  m_trackId: upgrade_mining_global_power
+  m_displayName: 'Mining Tech: Power Optimization'
+  m_scope: 0
+  m_costPerLevel: 5e010000ee02000014050000
+  m_bonusValuePerLevel:
+  - 0.1
+  - 0.2
+  - 0.3
+  m_conversionDurationSeconds: 120

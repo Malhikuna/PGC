@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using SpaceDorr.Core;
 using SpaceDorr.Player;
 using SpaceDorr.Spaceship;
+using SpaceDorr.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Serialization;
@@ -304,7 +305,9 @@ namespace SpaceDorr.Player
 
         private void Update()
         {
-            if (GameManager.Instance != null && (GameManager.Instance.IsPaused || GameManager.Instance.IsGameOver || GameManager.Instance.IsUpgradeMenuOpen))
+            bool terminalBusy = ManagementConsoleUI.IsAnyOpen
+                || (ThirdPersonCamera.ActiveInstance != null && ThirdPersonCamera.ActiveInstance.IsTerminalFocusActive);
+            if (terminalBusy || (GameManager.Instance != null && (GameManager.Instance.IsPaused || GameManager.Instance.IsGameOver || GameManager.Instance.IsUpgradeMenuOpen)))
             {
                 fpsPlanarVelocity = Vector3.zero;
                 PlanarSpeed = 0f;

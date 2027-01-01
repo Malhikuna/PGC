@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 303b258324e807b4caa6c525a197c86b, type: 3}
+  m_Name: Facility_DefenseTurret_Basic
+  m_EditorClassIdentifier: Assembly-CSharp::SpaceDorr.Building.FacilityDefinitionSO
+  m_facilityId: defense_turret_basic
+  m_displayName: Basic Defense Turret
+  m_category: 4
+  m_tier: 0
+  m_footprintSize: {x: 1, y: 1}
+  m_buildCostCredits: 200
+  m_baseMiningRatePerSecond: 0
+  m_canBeDemolished: 1
+  m_powerConsumption: 15
+  m_defaultPowerPriority: 1
+  m_isPriorityPlayerAdjustable: 1
+  m_repairDurationSeconds: 10
+  m_prefab: {fileID: 0}
+  m_ghostPrefab: {fileID: 0}
+  m_icon: {fileID: 0}

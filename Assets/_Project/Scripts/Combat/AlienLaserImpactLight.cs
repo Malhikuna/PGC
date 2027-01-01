@@ -25,14 +25,32 @@ namespace SpaceDorr.Combat
         /// </summary>
         public void Init(Color color, float intensity, float range, float lifetime)
         {
-            m_pointLight = gameObject.AddComponent<Light>();
-            m_pointLight.type = LightType.Point;
+            if (m_pointLight == null)
+            {
+                m_pointLight = gameObject.AddComponent<Light>();
+                m_pointLight.type = LightType.Point;
+                m_pointLight.shadows = LightShadows.None;
+            }
+
+            m_pointLight.enabled = true;
             m_pointLight.color = color;
             m_pointLight.intensity = intensity;
             m_pointLight.range = range;
-            m_pointLight.shadows = LightShadows.None;
             m_startIntensity = intensity;
             m_duration = Mathf.Max(0.02f, lifetime);
+            m_elapsed = 0f;
+        }
+
+        /// <summary>
+        /// Mematikan cahaya sementara saat objek dikembalikan ke pool.
+        /// </summary>
+        public void ResetLight()
+        {
+            if (m_pointLight != null)
+            {
+                m_pointLight.intensity = 0f;
+                m_pointLight.enabled = false;
+            }
             m_elapsed = 0f;
         }
     }

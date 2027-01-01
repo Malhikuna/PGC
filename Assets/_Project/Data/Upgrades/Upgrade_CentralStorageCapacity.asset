@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bcd3d2e87d97fc147b4027a03ec3e06c, type: 3}
+  m_Name: Upgrade_CentralStorageCapacity
+  m_EditorClassIdentifier: Assembly-CSharp::SpaceDorr.Progression.UpgradeTrackSO
+  m_trackId: upgrade_storage_capacity
+  m_displayName: Central Storage Capacity
+  m_scope: 0
+  m_costPerLevel: fa000000f401000084030000dc050000
+  m_bonusValuePerLevel:
+  - 150
+  - 350
+  - 650
+  - 1100
+  m_conversionDurationSeconds: 120

@@ -1,7 +1,7 @@
 # SpaceDorr --- Game Design Document (GDD)
 
 > **Status dokumen:** Baseline Desain MVP --- Siap untuk Pre-Production\
-> **Versi:** 6.2 **Terakhir diperbarui:** 30 Desember 2026\
+> **Versi:** 6.2 **Terakhir diperbarui:** 1 Januari 2027 *(Revisi balancing awal Mining & Storage)*\
 > **Tujuan:** Menjadi acuan gameplay dan ruang lingkup MVP SpaceDorr. Keputusan desain yang berstatus dikonfirmasi dipertahankan; detail balancing dan implementasi yang belum diputuskan tetap ditandai sebagai TBD.
 
 ------------------------------------------------------------------------
@@ -361,9 +361,11 @@ cadangan, pemain tidak dapat menjual Raw Minerals.
 **Upgrade-based Capacity**. Central Storage memiliki kapasitas awal yang
 dapat ditingkatkan melalui upgrade. Dengan demikian, kapasitas
 penyimpanan menjadi salah satu aspek progression dan pemain dapat
-meningkatkannya ketika kebutuhan produksi Raw Minerals bertambah. Detail
-kapasitas awal, biaya, tahapan, dan besaran peningkatan masih ditunda
-untuk tahap balancing.
+meningkatkannya ketika kebutuhan produksi Raw Minerals bertambah.
+
+**Baseline Pacing Awal (Dikonfirmasi — Balanced Hybrid FPS + Management):**
+- **Kapasitas awal Central Storage:** **`300` Raw Minerals** (sebelumnya `200`).
+- **Biaya, tahapan, dan besaran upgrade lanjutan:** masih menggunakan konfigurasi `Upgrade_CentralStorageCapacity` dan dapat di-tuning lebih lanjut.
 
 **Dikonfirmasi --- Central Storage Full Behavior:** Menggunakan **Stop
 Production**. Ketika Central Storage mencapai kapasitas maksimum, Mining
@@ -409,9 +411,12 @@ mesin mining. Dengan demikian, peningkatan produksi Raw Minerals berasal
 dari perkembangan teknologi dan fasilitas pemain, bukan dari habis atau
 pulihnya Resource Deposit.
 
-Detail yang masih perlu dirancang: - Jalur dan level upgrade Mining
-Facility. - Biaya upgrade serta kebutuhan operasionalnya. - Besaran
-peningkatan Mining Rate pada setiap level.
+**Baseline Laju Produksi Awal (Dikonfirmasi — Balanced Hybrid FPS + Management):**
+- **Standard Mining Drill:** **`0.5` Raw Minerals/detik** (`30/menit`) — mengisi penuh Central Storage `300` unit dalam **`10.0 menit`**.
+- **Large Mining Drill (2×):** **`1.0` Raw Minerals/detik** (`60/menit`).
+- Dengan 3 drill di `Gym_MiningCoreLoop` (2 Standard + 1 Large = `2.0/detik`), Central Storage penuh dalam **`2.5 menit`**.
+
+Detail yang masih perlu dirancang: - Biaya upgrade serta kebutuhan operasional lanjutan pada tahap mid/late-game. - Besaran peningkatan Mining Rate pada setiap level akhir.
 
 #### 5.4.1 Struktur Upgrade Mining: Hybrid Upgrade
 
