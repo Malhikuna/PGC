@@ -16,8 +16,15 @@ namespace SpaceDorr.Combat
         private const float k_BeamDuration = 0.22f;
         private const float k_CoreBaseWidth = 0.032f;
         private const float k_SheathBaseWidth = 0.13f;
+        private const int k_MaxPoolSize = 24;
 
-        private static readonly Stack<AlienLaserBeamVFX> s_beamPool = new Stack<AlienLaserBeamVFX>(24);
+        private static readonly Stack<AlienLaserBeamVFX> s_beamPool = new Stack<AlienLaserBeamVFX>(k_MaxPoolSize);
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticPool()
+        {
+            s_beamPool.Clear();
+        }
 
         private LineRenderer m_coreLine;
         private LineRenderer m_sheathLine;
@@ -65,6 +72,7 @@ namespace SpaceDorr.Combat
             if (beam == null)
             {
                 GameObject obj = new GameObject("Pooled_AlienLaserBeam");
+                obj.transform.SetParent(CombatVfxPoolRoot.GetParent(), false);
                 beam = obj.AddComponent<AlienLaserBeamVFX>();
                 beam.BuildVisuals();
             }
@@ -89,7 +97,7 @@ namespace SpaceDorr.Combat
                 Vector3 safeNormal = hitNormal.sqrMagnitude > 0.0001f
                     ? hitNormal.normalized
                     : -(endPoint - startPos).normalized;
-                SpawnImpactBurst(endPoint, safeNormal);
+                AlienLaserImpactVFX.Spawn(endPoint, safeNormal);
                 AlienLaserScorchMark.Spawn(endPoint, safeNormal);
                 if (AudioManager.Instance != null)
                 {
@@ -193,8 +201,7 @@ namespace SpaceDorr.Combat
         {
             m_isActive = false;
             m_muzzleTransform = null;
-            gameObject.SetActive(false);
-            s_beamPool.Push(this);
+            CombatVfxPoolRoot.ReturnOrDestroy(s_beamPool, this, k_MaxPoolSize);
         }
 
         private static LineRenderer CreateLineRenderer(GameObject obj, Material mat, float width)
@@ -212,120 +219,6 @@ namespace SpaceDorr.Combat
             lr.endWidth = width;
             lr.sharedMaterial = mat;
             return lr;
-        }
-
-        private static void SpawnImpactBurst(Vector3 point, Vector3 normal)
-        {
-            GameObject impactObj = new GameObject("AlienLaserImpactVFX");
-            impactObj.transform.position = point + normal * 0.025f;
-            impactObj.transform.rotation = Quaternion.LookRotation(normal);
-
-            // 1. Kilatan bintang starburst
-            ParticleSystem flare = CreateOneShotPS(impactObj.transform, "PS_ImpactFlare", SpaceshipVFXTextures.AdditiveFlareMat, ParticleSystemRenderMode.Billboard);
-            var fMain = flare.main;
-            fMain.startLifetime = 0.15f;
-            fMain.startSpeed = 0f;
-            fMain.startSize = new ParticleSystem.MinMaxCurve(0.65f, 0.95f);
-            fMain.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
-            fMain.maxParticles = 4;
-            var fEm = flare.emission;
-            fEm.SetBursts(new ParticleSystem.Burst[] { new ParticleSystem.Burst(0f, 2) });
-            var fSol = flare.sizeOverLifetime;
-            fSol.enabled = true;
-            fSol.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.45f), new Keyframe(0.25f, 1f), new Keyframe(1f, 0f)));
-            var fCol = flare.colorOverLifetime;
-            fCol.enabled = true;
-            Gradient fGrad = new Gradient();
-            fGrad.SetKeys(
-                new GradientColorKey[] { new GradientColorKey(new Color(0.85f, 1.0f, 1.0f), 0f), new GradientColorKey(new Color(1.0f, 0.28f, 0.78f), 1f) },
-                new GradientAlphaKey[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0f, 1f) }
-            );
-            fCol.color = fGrad;
-            flare.Play();
-
-            // 2. Cincin gelombang kejut kecil
-            ParticleSystem ring = CreateOneShotPS(impactObj.transform, "PS_ImpactRing", SpaceshipVFXTextures.AdditiveRingMat, ParticleSystemRenderMode.Billboard);
-            var rMain = ring.main;
-            rMain.startLifetime = 0.22f;
-            rMain.startSpeed = 0f;
-            rMain.startSize = 0.85f;
-            rMain.maxParticles = 2;
-            var rEm = ring.emission;
-            rEm.SetBursts(new ParticleSystem.Burst[] { new ParticleSystem.Burst(0f, 1) });
-            var rSol = ring.sizeOverLifetime;
-            rSol.enabled = true;
-            rSol.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 0.14f, 1f, 1f));
-            var rCol = ring.colorOverLifetime;
-            rCol.enabled = true;
-            Gradient rGrad = new Gradient();
-            rGrad.SetKeys(
-                new GradientColorKey[] { new GradientColorKey(new Color(0.28f, 0.96f, 1.0f), 0f), new GradientColorKey(new Color(1.0f, 0.26f, 0.78f), 1f) },
-                new GradientAlphaKey[] { new GradientAlphaKey(0.95f, 0f), new GradientAlphaKey(0f, 1f) }
-            );
-            rCol.color = rGrad;
-            ring.Play();
-
-            // 3. 14 percikan pantulan terarah
-            ParticleSystem sparks = CreateOneShotPS(impactObj.transform, "PS_ImpactSparks", SpaceshipVFXTextures.AdditiveStreakMat, ParticleSystemRenderMode.Stretch);
-            var sRend = sparks.GetComponent<ParticleSystemRenderer>();
-            sRend.lengthScale = 3.8f;
-            sRend.velocityScale = 0.055f;
-            var sMain = sparks.main;
-            sMain.startLifetime = new ParticleSystem.MinMaxCurve(0.18f, 0.38f);
-            sMain.startSpeed = new ParticleSystem.MinMaxCurve(5f, 15f);
-            sMain.startSize = new ParticleSystem.MinMaxCurve(0.08f, 0.18f);
-            sMain.startColor = new ParticleSystem.MinMaxGradient(
-                new Color(0.32f, 0.98f, 1.0f, 1f),
-                new Color(1.0f, 0.30f, 0.80f, 1f)
-            );
-            sMain.maxParticles = 20;
-            var sShape = sparks.shape;
-            sShape.enabled = true;
-            sShape.shapeType = ParticleSystemShapeType.Cone;
-            sShape.angle = 50f;
-            sShape.radius = 0.05f;
-            var sEm = sparks.emission;
-            sEm.SetBursts(new ParticleSystem.Burst[] { new ParticleSystem.Burst(0f, 14) });
-            var sCol = sparks.colorOverLifetime;
-            sCol.enabled = true;
-            Gradient sGrad = new Gradient();
-            sGrad.SetKeys(
-                new GradientColorKey[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(new Color(1.0f, 0.28f, 0.78f), 1f) },
-                new GradientAlphaKey[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0f, 1f) }
-            );
-            sCol.color = sGrad;
-            sparks.Play();
-
-            // 4. Kilatan cahaya dinamis titik tumbukan
-            AlienLaserImpactLight lightComp = impactObj.AddComponent<AlienLaserImpactLight>();
-            lightComp.Init(new Color(0.85f, 0.45f, 1.0f), 7f, 5.5f, 0.14f);
-
-            Destroy(impactObj, 0.42f);
-        }
-
-        private static ParticleSystem CreateOneShotPS(Transform parent, string name, Material mat, ParticleSystemRenderMode mode)
-        {
-            GameObject obj = new GameObject(name);
-            obj.transform.SetParent(parent, false);
-            ParticleSystem ps = obj.AddComponent<ParticleSystem>();
-            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-
-            var main = ps.main;
-            main.playOnAwake = false;
-            main.loop = false;
-            main.duration = 0.40f;
-            main.simulationSpace = ParticleSystemSimulationSpace.World;
-            main.scalingMode = ParticleSystemScalingMode.Hierarchy;
-
-            var em = ps.emission;
-            em.rateOverTime = 0f;
-
-            var rend = ps.GetComponent<ParticleSystemRenderer>();
-            rend.renderMode = mode;
-            rend.sharedMaterial = mat;
-            rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            rend.receiveShadows = false;
-            return ps;
         }
     }
 }

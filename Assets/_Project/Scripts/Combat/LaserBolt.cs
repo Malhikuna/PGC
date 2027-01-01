@@ -30,12 +30,24 @@ namespace SpaceDorr.Combat
         private Renderer coreRenderer;
         private Renderer auraRenderer;
 
-        private static readonly Stack<LaserBolt> boltPool = new Stack<LaserBolt>(64);
+        private const int k_MaxPoolSize = 64;
+        private static readonly Stack<LaserBolt> boltPool = new Stack<LaserBolt>(k_MaxPoolSize);
         private static Mesh cachedSphereMesh;
         private static Material sharedFriendlyCoreMat;
         private static Material sharedFriendlyGlowMat;
         private static Material sharedEnemyCoreMat;
         private static Material sharedEnemyGlowMat;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticPool()
+        {
+            boltPool.Clear();
+            cachedSphereMesh = null;
+            sharedFriendlyCoreMat = null;
+            sharedFriendlyGlowMat = null;
+            sharedEnemyCoreMat = null;
+            sharedEnemyGlowMat = null;
+        }
 
         public static LaserBolt SpawnBolt(
             Vector3 position,
@@ -49,15 +61,12 @@ namespace SpaceDorr.Combat
         {
             EnsureSharedAssets();
 
-            LaserBolt bolt = null;
-            while (boltPool.Count > 0 && bolt == null)
-            {
-                bolt = boltPool.Pop();
-            }
+            LaserBolt bolt = CombatVfxPoolRoot.PopValid(boltPool);
 
             if (bolt == null)
             {
                 GameObject boltObj = new GameObject("Pooled_LaserBolt");
+                boltObj.transform.SetParent(CombatVfxPoolRoot.GetParent(), false);
                 bolt = boltObj.AddComponent<LaserBolt>();
                 bolt.BuildVisualHierarchy();
             }
@@ -163,8 +172,7 @@ namespace SpaceDorr.Combat
 
         private void ReturnToPool()
         {
-            gameObject.SetActive(false);
-            boltPool.Push(this);
+            CombatVfxPoolRoot.ReturnOrDestroy(boltPool, this, k_MaxPoolSize);
         }
 
         private void Update()

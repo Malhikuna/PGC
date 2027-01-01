@@ -19,6 +19,14 @@ namespace SpaceDorr.Combat
         private static readonly int s_colorPropertyId = Shader.PropertyToID("_Color");
         private static Mesh s_cachedQuadMesh;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticPools()
+        {
+            s_activeQueue.Clear();
+            s_freePool.Clear();
+            s_cachedQuadMesh = null;
+        }
+
         private Renderer m_charRenderer;
         private Renderer m_emberRenderer;
         private MaterialPropertyBlock m_charBlock;
@@ -34,8 +42,7 @@ namespace SpaceDorr.Combat
             if (m_elapsed >= k_TotalDuration)
             {
                 m_isActive = false;
-                gameObject.SetActive(false);
-                s_freePool.Push(this);
+                CombatVfxPoolRoot.ReturnOrDestroy(s_freePool, this, k_MaxActiveDecals);
                 return;
             }
 
@@ -49,11 +56,7 @@ namespace SpaceDorr.Combat
         {
             EnsureQuadMesh();
 
-            AlienLaserScorchMark decal = null;
-            while (s_freePool.Count > 0 && decal == null)
-            {
-                decal = s_freePool.Pop();
-            }
+            AlienLaserScorchMark decal = CombatVfxPoolRoot.PopValid(s_freePool);
 
             if (decal == null && s_activeQueue.Count >= k_MaxActiveDecals)
             {
@@ -63,6 +66,7 @@ namespace SpaceDorr.Combat
             if (decal == null)
             {
                 GameObject obj = new GameObject("Pooled_LaserScorchMark");
+                obj.transform.SetParent(CombatVfxPoolRoot.GetParent(), false);
                 decal = obj.AddComponent<AlienLaserScorchMark>();
                 decal.BuildVisuals();
             }

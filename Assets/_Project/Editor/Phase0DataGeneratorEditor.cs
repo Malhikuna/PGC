@@ -94,13 +94,13 @@ namespace SpaceDorr.Editor
             CreateFacility(
                 "Facility_MiningDrill_Standard", "mining_drill_standard", "Standard Mining Drill",
                 FacilityCategory.Mining, FacilityTier.Standard, new Vector2Int(1, 1),
-                buildCost: 150, baseMiningRate: 4f, canDemolish: true,
+                buildCost: 150, baseMiningRate: 0.5f, canDemolish: true,
                 powerDraw: 20, PowerPriority.Normal, adjustablePriority: true, repairDuration: 10f);
 
             CreateFacility(
                 "Facility_MiningDrill_Large", "mining_drill_large", "Large Mining Drill",
                 FacilityCategory.Mining, FacilityTier.Large, new Vector2Int(2, 2),
-                buildCost: 300, baseMiningRate: 8f, canDemolish: true,
+                buildCost: 300, baseMiningRate: 1.0f, canDemolish: true,
                 powerDraw: 35, PowerPriority.Normal, adjustablePriority: true, repairDuration: 10f);
 
             CreateFacility(

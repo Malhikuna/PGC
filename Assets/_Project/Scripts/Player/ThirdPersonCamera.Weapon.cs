@@ -3,6 +3,7 @@ using UnityEngine.InputSystem;
 using SpaceDorr.Core;
 using SpaceDorr.Spaceship;
 using SpaceDorr.Combat;
+using SpaceDorr.UI;
 
 namespace SpaceDorr.Player
 {
@@ -115,8 +116,8 @@ namespace SpaceDorr.Player
 
         private void UpdateFpsWeaponViewmodel(float dt)
         {
-            bool menuOpen = GameManager.Instance != null
-                && (GameManager.Instance.IsPaused || GameManager.Instance.IsUpgradeMenuOpen || GameManager.Instance.IsGameOver);
+            bool menuOpen = ManagementConsoleUI.IsAnyOpen || (GameManager.Instance != null
+                && (GameManager.Instance.IsPaused || GameManager.Instance.IsUpgradeMenuOpen || GameManager.Instance.IsGameOver));
             bool shouldShow = !m_isSpaceshipMode && m_enableFirstPersonCharacter && m_showFpsWeaponViewmodel && !menuOpen;
             SetFpsWeaponVisible(shouldShow);
 

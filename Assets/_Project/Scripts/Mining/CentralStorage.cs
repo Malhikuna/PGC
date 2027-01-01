@@ -19,7 +19,7 @@ namespace SpaceDorr.Mining
         [SerializeField] private UpgradeTrackSO m_capacityUpgradeTrack;
 
         [Header("Status Runtime")]
-        [SerializeField] private int m_baseCapacity = 200;
+        [SerializeField] private int m_baseCapacity = 300;
         [SerializeField] private int m_currentMinerals;
         [SerializeField] private int m_reservedStock;
         [SerializeField] private int m_capacityUpgradeLevel;
@@ -195,5 +195,14 @@ namespace SpaceDorr.Mining
                 GameEvents.RaiseStorageFullStateChanged(isFullNow);
             }
         }
+
+#if UNITY_EDITOR
+        /// <summary>Konfigurasi referensi Config dan UpgradeTrackSO oleh Editor Builder.</summary>
+        public void EditorConfigure(EconomyConfigSO economyConfig, UpgradeTrackSO capacityUpgradeTrack)
+        {
+            m_economyConfig = economyConfig;
+            m_capacityUpgradeTrack = capacityUpgradeTrack;
+        }
+#endif
     }
 }

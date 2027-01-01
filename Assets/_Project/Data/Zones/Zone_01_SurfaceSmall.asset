@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8913717f15d56c845a7b39b36d12b950, type: 3}
+  m_Name: Zone_01_SurfaceSmall
+  m_EditorClassIdentifier: Assembly-CSharp::SpaceDorr.Building.ExpansionZoneConfigSO
+  m_zoneId: zone_01_surface_small
+  m_displayName: Surface Ridge (Small)
+  m_areaType: 0
+  m_sizeCategory: 0
+  m_startsUnlocked: 0
+  m_gridDimensions: {x: 6, y: 6}
+  m_maxMiningFacilitySlots: 2
+  m_zoneDepositCapacityLabel: Small Infinite Vein
+  m_excavationCostCredits: 400
+  m_excavationDurationSeconds: 45
+  m_excavationPowerDraw: 25
+  m_primaryMineral: {fileID: 11400000, guid: b64741021440b6c41b4c2b99004a195c, type: 2}
+  m_bonusMineralPool:
+  - {fileID: 11400000, guid: ad1faf95e1bc32f4abd2aa8b561a2046, type: 2}
+  - {fileID: 11400000, guid: c57e902a2c7039d47817a1fbb208fdea, type: 2}
+  m_zonePrefab: {fileID: 0}

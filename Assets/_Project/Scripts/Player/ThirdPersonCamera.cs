@@ -370,13 +370,20 @@ namespace SpaceDorr.Player
                 return;
             }
 
+            if (IsTerminalFocusActive)
+            {
+                UpdateTerminalFocusCamera();
+                return;
+            }
+
             if (m_target == null) return;
 
-            bool uiBlocking = GameManager.Instance != null
-                && (GameManager.Instance.IsPaused || GameManager.Instance.IsGameOver || GameManager.Instance.IsUpgradeMenuOpen);
+            bool uiBlocking = ManagementConsoleUI.IsAnyOpen || (GameManager.Instance != null
+                && (GameManager.Instance.IsPaused || GameManager.Instance.IsGameOver || GameManager.Instance.IsUpgradeMenuOpen));
             if (uiBlocking)
             {
                 SetFpsCrosshairVisible(false);
+                if (ManagementConsoleUI.IsAnyOpen) SetFpsWeaponVisible(false);
                 return;
             }
 

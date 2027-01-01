@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: efb433ccffa91464c98f19ff88b60cd4, type: 3}
+  m_Name: Mineral_AmberQuartz
+  m_EditorClassIdentifier: Assembly-CSharp::SpaceDorr.Building.MineralVisualSO
+  m_mineralId: amber_quartz
+  m_displayName: Amber Quartz
+  m_accentColor: {r: 1, g: 0.72, b: 0.22, a: 1}
+  m_rockMaterial: {fileID: 0}
+  m_nodeMeshPrefab: {fileID: 0}

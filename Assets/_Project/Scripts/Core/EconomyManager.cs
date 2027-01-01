@@ -106,5 +106,13 @@ namespace SpaceDorr.Core
             float rate = m_config != null ? m_config.DemolitionRefundRate : 0.50f;
             return Mathf.FloorToInt(Mathf.Max(0, totalConstructionCost) * rate);
         }
+
+#if UNITY_EDITOR
+        /// <summary>Konfigurasi referensi EconomyConfigSO oleh Editor Builder.</summary>
+        public void EditorConfigure(EconomyConfigSO config)
+        {
+            m_config = config;
+        }
+#endif
     }
 }

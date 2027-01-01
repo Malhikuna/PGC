@@ -12,10 +12,20 @@ namespace SpaceDorr.Combat
         private const float k_TracerSpeed = 95f;
         private const float k_MinFlightTime = 0.055f;
 
-        private static readonly Stack<AlienLaserTracerBolt> s_pool = new Stack<AlienLaserTracerBolt>(24);
+        private const int k_MaxPoolSize = 24;
+        private static readonly Stack<AlienLaserTracerBolt> s_pool = new Stack<AlienLaserTracerBolt>(k_MaxPoolSize);
         private static Mesh s_cachedSphereMesh;
         private static Material s_sharedCoreMat;
         private static Material s_sharedAuraMat;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticPool()
+        {
+            s_pool.Clear();
+            s_cachedSphereMesh = null;
+            s_sharedCoreMat = null;
+            s_sharedAuraMat = null;
+        }
 
         private TrailRenderer m_trail;
         private Vector3 m_startPos;
@@ -40,8 +50,7 @@ namespace SpaceDorr.Combat
                     m_trail.emitting = false;
                     m_trail.Clear();
                 }
-                gameObject.SetActive(false);
-                s_pool.Push(this);
+                CombatVfxPoolRoot.ReturnOrDestroy(s_pool, this, k_MaxPoolSize);
             }
         }
 
@@ -52,15 +61,12 @@ namespace SpaceDorr.Combat
         {
             EnsureSharedAssets();
 
-            AlienLaserTracerBolt bolt = null;
-            while (s_pool.Count > 0 && bolt == null)
-            {
-                bolt = s_pool.Pop();
-            }
+            AlienLaserTracerBolt bolt = CombatVfxPoolRoot.PopValid(s_pool);
 
             if (bolt == null)
             {
                 GameObject obj = new GameObject("Pooled_AlienLaserTracer");
+                obj.transform.SetParent(CombatVfxPoolRoot.GetParent(), false);
                 bolt = obj.AddComponent<AlienLaserTracerBolt>();
                 bolt.BuildVisuals();
             }

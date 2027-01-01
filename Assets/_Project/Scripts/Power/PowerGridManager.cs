@@ -192,5 +192,13 @@ namespace SpaceDorr.Power
             if (prioCmp != 0) return prioCmp;
             return a.RegistrationOrder.CompareTo(b.RegistrationOrder);
         }
+
+#if UNITY_EDITOR
+        /// <summary>Konfigurasi referensi UpgradeTrackSO kapasitas generator oleh Editor Builder.</summary>
+        public void EditorConfigure(UpgradeTrackSO generatorCapacityTrack)
+        {
+            m_generatorCapacityTrack = generatorCapacityTrack;
+        }
+#endif
     }
 }
