@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SpaceDorr.Building;
 using SpaceDorr.Core;
 using SpaceDorr.Mining;
 using SpaceDorr.Player;
@@ -22,7 +23,7 @@ namespace SpaceDorr.UI
         public static ManagementConsoleUI Instance { get; private set; }
         public static bool IsAnyOpen { get; private set; }
 
-        private const int k_TabCount = 4;
+        private const int k_TabCount = 5;
         private const float k_CanvasWidth = 1360f;
         private const float k_CanvasHeight = 854f;
         private const float k_WorldScale = 0.000625f;
@@ -35,8 +36,8 @@ namespace SpaceDorr.UI
         private static readonly Vector3 k_LocalScreenEuler = new Vector3(5f, 180f, 0f);
         private static readonly Vector3 k_LocalCamPos = k_LocalScreenCenter + Quaternion.Euler(k_LocalScreenEuler) * new Vector3(0f, 0f, -0.96f);
 
-        private static readonly string[] s_tabLabels = { "BASE", "TRADE", "RIGS", "TECH" };
-        private static readonly string[] s_tabIcons  = { "icon_overview", "icon_market", "icon_drill", "icon_upgrade" };
+        private static readonly string[] s_tabLabels = { "BASE", "TRADE", "RIGS", "ZONES", "TECH" };
+        private static readonly string[] s_tabIcons  = { "icon_overview", "icon_market", "icon_drill", "icon_lock", "icon_upgrade" };
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticState()
@@ -136,6 +137,8 @@ namespace SpaceDorr.UI
             GameEvents.OnStorageFullStateChanged += HandleStorageFullChanged;
             GameEvents.OnPowerGridUpdated += HandlePowerGridUpdated;
             GameEvents.OnFacilityStateChanged += HandleFacilityStateChanged;
+            GameEvents.OnZoneUnlocked += HandleZoneUnlocked;
+            GameEvents.OnExcavationProgress += HandleExcavationProgress;
             InputDeviceTracker.OnDeviceChanged += HandleInputDeviceChanged;
         }
 
@@ -146,6 +149,8 @@ namespace SpaceDorr.UI
             GameEvents.OnStorageFullStateChanged -= HandleStorageFullChanged;
             GameEvents.OnPowerGridUpdated -= HandlePowerGridUpdated;
             GameEvents.OnFacilityStateChanged -= HandleFacilityStateChanged;
+            GameEvents.OnZoneUnlocked -= HandleZoneUnlocked;
+            GameEvents.OnExcavationProgress -= HandleExcavationProgress;
             InputDeviceTracker.OnDeviceChanged -= HandleInputDeviceChanged;
         }
 
@@ -203,6 +208,8 @@ namespace SpaceDorr.UI
             }
 
             RebuildFacilityRows();
+            RebuildZoneRows();
+            CloseConfirmModal();
             m_activeTab = Mathf.Clamp(m_activeTab, 0, k_TabCount - 1);
             SetConsoleActive(true, playAudio: true, triggerCamera: true);
             SelectTab(m_activeTab, playAudio: false);
@@ -316,12 +323,20 @@ namespace SpaceDorr.UI
             Keyboard kb = Keyboard.current;
             if (kb != null)
             {
-                if (kb.qKey.wasPressedThisFrame) { StepTab(-1); return; }
-                if (kb.eKey.wasPressedThisFrame) { StepTab(1); return; }
-                if (kb.digit1Key.wasPressedThisFrame) { SelectTab(0, true); return; }
-                if (kb.digit2Key.wasPressedThisFrame) { SelectTab(1, true); return; }
-                if (kb.digit3Key.wasPressedThisFrame) { SelectTab(2, true); return; }
-                if (kb.digit4Key.wasPressedThisFrame) { SelectTab(3, true); return; }
+                if (IsConfirmModalOpen)
+                {
+                    if (kb.escapeKey.wasPressedThisFrame) { CloseConfirmModal(); return; }
+                }
+                else
+                {
+                    if (kb.qKey.wasPressedThisFrame) { StepTab(-1); return; }
+                    if (kb.eKey.wasPressedThisFrame) { StepTab(1); return; }
+                    if (kb.digit1Key.wasPressedThisFrame) { SelectTab(0, true); return; }
+                    if (kb.digit2Key.wasPressedThisFrame) { SelectTab(1, true); return; }
+                    if (kb.digit3Key.wasPressedThisFrame) { SelectTab(2, true); return; }
+                    if (kb.digit4Key.wasPressedThisFrame) { SelectTab(3, true); return; }
+                    if (kb.digit5Key.wasPressedThisFrame) { SelectTab(4, true); return; }
+                }
             }
 
             Gamepad pad = InputDeviceTracker.GetActiveGamepad();
@@ -329,12 +344,16 @@ namespace SpaceDorr.UI
 
             if (pad.buttonEast.wasPressedThisFrame)
             {
-                Close();
+                if (IsConfirmModalOpen) CloseConfirmModal();
+                else Close();
                 return;
             }
 
-            if (pad.leftShoulder.wasPressedThisFrame) { StepTab(-1); return; }
-            if (pad.rightShoulder.wasPressedThisFrame) { StepTab(1); return; }
+            if (!IsConfirmModalOpen)
+            {
+                if (pad.leftShoulder.wasPressedThisFrame) { StepTab(-1); return; }
+                if (pad.rightShoulder.wasPressedThisFrame) { StepTab(1); return; }
+            }
 
             Vector2 dpad = pad.dpad.ReadValue();
             Vector2 stick = pad.leftStick.ReadValue();
@@ -412,6 +431,10 @@ namespace SpaceDorr.UI
             {
                 RebuildFacilityRows();
             }
+            else if (m_activeTab == 3)
+            {
+                RebuildZoneRows();
+            }
 
             RebuildActiveNavList();
             if (focusContent)
@@ -433,6 +456,14 @@ namespace SpaceDorr.UI
         {
             EnsureValidFocus();
             if (m_activeFocusButton == null) return;
+
+            // Modal konfirmasi aktif: batasi navigasi hanya di tombol YES / NO
+            if (IsConfirmModalOpen)
+            {
+                if (dir.x < -0.5f && m_confirmYesBtn != null) m_activeFocusButton = m_confirmYesBtn;
+                else if (dir.x > 0.5f && m_confirmNoBtn != null) m_activeFocusButton = m_confirmNoBtn;
+                return;
+            }
 
             // 1. Jika fokus sedang berada di Sidebar Rail kiri
             int sidebarIdx = GetSidebarButtonIndex(m_activeFocusButton);
@@ -665,7 +696,10 @@ namespace SpaceDorr.UI
             m_tabPages[0] = BuildOverviewTab(pageHost.transform);
             m_tabPages[1] = BuildMarketTab(pageHost.transform);
             m_tabPages[2] = BuildFacilitiesTab(pageHost.transform);
-            m_tabPages[3] = BuildUpgradesTab(pageHost.transform);
+            m_tabPages[3] = BuildZonesTab(pageHost.transform);
+            m_tabPages[4] = BuildUpgradesTab(pageHost.transform);
+
+            BuildConfirmModal(m_activeRoot.transform);
 
             // Subtle scanlines + soft vignette
             Image scanlines = CreatePanel(m_canvasObj.transform, "CRT_Scanlines", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, Color.white);
@@ -774,7 +808,7 @@ namespace SpaceDorr.UI
             m_railHintBotText = CreateText(rail.transform, "HintBot", "E", 18f, FontStyles.Bold, RetroTerminalVisuals.MutedInk,
                 new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 20f), new Vector2(0f, 52f), TextAlignmentOptions.Center);
 
-            float[] yCenters = { 0.78f, 0.59f, 0.40f, 0.21f };
+            float[] yCenters = { 0.82f, 0.66f, 0.50f, 0.34f, 0.18f };
             for (int i = 0; i < k_TabCount; i++)
             {
                 int capturedIdx = i;
@@ -784,7 +818,7 @@ namespace SpaceDorr.UI
                 rt.anchorMin = new Vector2(0.5f, yCenters[i]);
                 rt.anchorMax = new Vector2(0.5f, yCenters[i]);
                 rt.pivot = new Vector2(0.5f, 0.5f);
-                rt.sizeDelta = new Vector2(106f, 118f);
+                rt.sizeDelta = new Vector2(106f, 102f);
 
                 Image bg = tileObj.GetComponent<Image>();
                 bg.sprite = RetroTerminalVisuals.RoundedBadgeSprite;
@@ -870,6 +904,8 @@ namespace SpaceDorr.UI
         private void HandleStorageFullChanged(bool _) { RefreshAll(); }
         private void HandlePowerGridUpdated(int _1, int _2, bool _) { RefreshAll(); }
         private void HandleFacilityStateChanged(string _1, bool _2) { RefreshAll(); }
+        private void HandleZoneUnlocked(string _) { RebuildZoneRows(); RefreshAll(); }
+        private void HandleExcavationProgress(string _1, float _2, bool _3) { if (IsAnyOpen && m_activeTab == 3) RefreshAll(); }
 
 #if UNITY_EDITOR
         /// <summary>Konfigurasi referensi Transform terminal fisik oleh Editor Builder.</summary>

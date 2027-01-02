@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using SpaceDorr.Building;
 using SpaceDorr.Core;
 using SpaceDorr.Mining;
 using SpaceDorr.Power;
@@ -51,14 +53,31 @@ namespace SpaceDorr.UI
         private readonly List<FacilityRowWidgets> m_facilityRows = new List<FacilityRowWidgets>();
         private readonly List<Button> m_facilityButtons = new List<Button>();
 
-        // Tab 3: TECH (Upgrades 2x2)
+        // Tab 3: ZONES (Expansion & Automated Excavation)
+        private RectTransform m_zoneListRoot;
+        private readonly List<ZoneRowWidgets> m_zoneRows = new List<ZoneRowWidgets>();
+        private readonly List<Button> m_zoneButtons = new List<Button>();
+
+        // Tab 4: TECH (Upgrades 2x2)
         private readonly UpgradeTileWidgets[] m_upgradeTiles = new UpgradeTileWidgets[4];
         private readonly List<Button> m_upgradeButtons = new List<Button>();
+
+        // Modal Konfirmasi Transaksi Umum (Upgrade / Convert / Excavate / Demolish)
+        private GameObject m_confirmModalObj;
+        private Image m_confirmModalIcon;
+        private TextMeshProUGUI m_confirmModalTitle;
+        private TextMeshProUGUI m_confirmModalDetail;
+        private Button m_confirmYesBtn;
+        private Image m_confirmYesBg;
+        private Button m_confirmNoBtn;
+        private Action m_pendingConfirmAction;
+        private bool IsConfirmModalOpen => m_confirmModalObj != null && m_confirmModalObj.activeSelf;
 
         private sealed class FacilityRowWidgets
         {
             public GameObject root;
             public MiningFacility facility;
+            public PlacedFacility placed;
             public Image badgeBg;
             public TextMeshProUGUI titleText;
             public Image statusPillBg;
@@ -70,6 +89,26 @@ namespace SpaceDorr.UI
             public Image priorityIcon;
             public Button upgradeBtn;
             public TextMeshProUGUI upgradeBtnText;
+            public Button convertBtn;
+            public TextMeshProUGUI convertBtnText;
+            public Button demolishBtn;
+        }
+
+        private sealed class ZoneRowWidgets
+        {
+            public GameObject root;
+            public BuildZoneGrid zone;
+            public Image badgeBg;
+            public Image statusPillBg;
+            public TextMeshProUGUI statusText;
+            public TextMeshProUGUI titleText;
+            public TextMeshProUGUI slotText;
+            public TextMeshProUGUI powerText;
+            public Image[] progressSegs;
+            public GameObject progressBarRoot;
+            public Button actionBtn;
+            public TextMeshProUGUI actionBtnText;
+            public Image actionBtnBg;
         }
 
         private sealed class UpgradeTileWidgets
@@ -122,7 +161,7 @@ namespace SpaceDorr.UI
             // Right: 3 chunky icon-first quick buttons
             AddOverviewJumpBtn(page.transform, "icon_market", "SELL", 0.36f, 0.56f, 1, RetroTerminalVisuals.Amber, RetroTerminalVisuals.DarkInk);
             AddOverviewJumpBtn(page.transform, "icon_drill", "RIGS", 0.58f, 0.78f, 2, RetroTerminalVisuals.TileSurfaceHover, RetroTerminalVisuals.CreamInk);
-            AddOverviewJumpBtn(page.transform, "icon_upgrade", "TECH", 0.80f, 1.00f, 3, RetroTerminalVisuals.TileSurfaceHover, RetroTerminalVisuals.Teal);
+            AddOverviewJumpBtn(page.transform, "icon_upgrade", "TECH", 0.80f, 1.00f, 4, RetroTerminalVisuals.TileSurfaceHover, RetroTerminalVisuals.Teal);
 
             return page;
         }
@@ -335,35 +374,36 @@ namespace SpaceDorr.UI
                 // Subtle bottom hairline rule (no boxed cards!)
                 CreatePanel(row.transform, "Rule", new Vector2(0f, 0f), new Vector2(1f, 0f), Vector2.zero, new Vector2(0f, 2f), RetroTerminalVisuals.DividerLine).raycastTarget = false;
 
-                FacilityRowWidgets w = new FacilityRowWidgets { root = row, facility = fac };
+                FacilityRowWidgets w = new FacilityRowWidgets { root = row, facility = fac, placed = fac.GetComponent<PlacedFacility>() };
 
                 // Visual tier badge (Coral-Orange for heavy/large drill, Amber for standard — zero "(1x1)"/"(2x2)" text!)
                 bool isHeavy = fac.PowerDraw >= 30 || (fac.Definition != null && fac.Definition.FootprintSize.x > 1);
                 w.badgeBg = CreateRoundedPanel(row.transform, "Badge",
-                    new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(4f, -44f), new Vector2(92f, 44f),
+                    new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(4f, -40f), new Vector2(82f, 40f),
                     isHeavy ? RetroTerminalVisuals.Coral : RetroTerminalVisuals.Amber);
-                CreateIcon(w.badgeBg.transform, "DrillIcon", "icon_drill", new Vector2(0.5f, 0.5f), new Vector2(54f, 54f), RetroTerminalVisuals.DarkInk);
+                CreateIcon(w.badgeBg.transform, "DrillIcon", "icon_drill", new Vector2(0.5f, 0.5f), new Vector2(48f, 48f), RetroTerminalVisuals.DarkInk);
 
                 // Clean stripped name (e.g. DRILL-01, DRILL-02, DRILL-03)
-                w.titleText = CreateText(row.transform, "Title", StripSizeTag(fac.DisplayLabel), 32f, FontStyles.Bold, RetroTerminalVisuals.CreamInk,
-                    new Vector2(0f, 0.52f), new Vector2(0.32f, 0.90f), new Vector2(118f, 0f), Vector2.zero, TextAlignmentOptions.Left);
+                w.titleText = CreateText(row.transform, "Title", StripSizeTag(fac.DisplayLabel), 28f, FontStyles.Bold, RetroTerminalVisuals.CreamInk,
+                    new Vector2(0f, 0.52f), new Vector2(0.28f, 0.90f), new Vector2(102f, 0f), Vector2.zero, TextAlignmentOptions.Left);
 
                 // Compact status pill
                 w.statusPillBg = CreateRoundedPanel(row.transform, "StatusPill",
-                    new Vector2(0f, 0.18f), new Vector2(0f, 0.18f), new Vector2(118f, -18f), new Vector2(218f, 18f), RetroTerminalVisuals.MintGreen);
-                w.statusText = CreateText(w.statusPillBg.transform, "Text", "ON", 18f, FontStyles.Bold, RetroTerminalVisuals.DarkInk,
+                    new Vector2(0f, 0.18f), new Vector2(0f, 0.18f), new Vector2(102f, -18f), new Vector2(204f, 18f), RetroTerminalVisuals.MintGreen);
+                w.statusText = CreateText(w.statusPillBg.transform, "Text", "ON", 17f, FontStyles.Bold, RetroTerminalVisuals.DarkInk,
                     Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, TextAlignmentOptions.Center);
 
                 // 3 Icon + Number inline stats
-                CreateInlineStat(row.transform, "Rate", "icon_rate", 0.34f, RetroTerminalVisuals.MintGreen, out w.rateText);
-                CreateInlineStat(row.transform, "Power", "icon_power", 0.49f, RetroTerminalVisuals.Teal, out w.powerText);
-                CreateInlineStat(row.transform, "Level", "icon_upgrade", 0.62f, RetroTerminalVisuals.Amber, out w.levelText);
+                CreateInlineStat(row.transform, "Rate", "icon_rate", 0.280f, RetroTerminalVisuals.MintGreen, out w.rateText);
+                CreateInlineStat(row.transform, "Power", "icon_power", 0.385f, RetroTerminalVisuals.Teal, out w.powerText);
+                CreateInlineStat(row.transform, "Level", "icon_upgrade", 0.485f, RetroTerminalVisuals.Amber, out w.levelText);
 
                 MiningFacility captured = fac;
+                PlacedFacility capturedPlaced = w.placed;
 
                 // Compact 3-bar Priority icon button
                 w.priorityBtn = CreateIconSquareButton(row.transform, "PriorityBtn", "icon_prio_low",
-                    new Vector2(1f, 0.5f), new Vector2(-282f, 0f), new Vector2(78f, 74f),
+                    new Vector2(1f, 0.5f), new Vector2(-418f, 0f), new Vector2(64f, 68f),
                     RetroTerminalVisuals.TileSurfaceHover, RetroTerminalVisuals.Teal);
                 w.priorityIcon = w.priorityBtn.transform.Find("Icon")?.GetComponent<Image>();
                 w.priorityBtn.onClick.AddListener(() =>
@@ -375,21 +415,125 @@ namespace SpaceDorr.UI
 
                 // Compact Upgrade button (Icon + Cost)
                 w.upgradeBtn = CreateIconTextButton(row.transform, "UpgradeBtn", "icon_upgrade", "180",
-                    new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), RetroTerminalVisuals.AmberDim, RetroTerminalVisuals.Amber, 26f, 34f);
+                    new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), RetroTerminalVisuals.AmberDim, RetroTerminalVisuals.Amber, 22f, 26f);
                 RectTransform upgRt = w.upgradeBtn.GetComponent<RectTransform>();
                 upgRt.pivot = new Vector2(1f, 0.5f);
-                upgRt.anchoredPosition = new Vector2(-4f, 0f);
-                upgRt.sizeDelta = new Vector2(216f, 74f);
+                upgRt.anchoredPosition = new Vector2(-232f, 0f);
+                upgRt.sizeDelta = new Vector2(144f, 68f);
                 w.upgradeBtnText = w.upgradeBtn.GetComponentInChildren<TextMeshProUGUI>();
                 w.upgradeBtn.onClick.AddListener(() =>
                 {
-                    if (captured.TryUpgradeIndividual()) RetroTerminalVisuals.PlayConfirm();
-                    else RetroTerminalVisuals.PlayDenied();
-                    RefreshAll();
+                    UpgradeTrackSO track = captured.IndividualUpgradeTrack;
+                    int nextCost = track != null ? track.GetCostForNextLevel(captured.IndividualUpgradeLevel) : -1;
+                    int curCr = EconomyManager.Instance != null ? EconomyManager.Instance.CurrentCredits : 0;
+                    if (nextCost < 0 || curCr < nextCost || captured.IsConversionPaused)
+                    {
+                        RetroTerminalVisuals.PlayDenied();
+                        return;
+                    }
+
+                    OpenConfirmModal(
+                        $"UPGRADE {StripSizeTag(captured.DisplayLabel)}?",
+                        $"-{nextCost} CR",
+                        RetroTerminalVisuals.Amber,
+                        "icon_upgrade",
+                        () =>
+                        {
+                            if (captured.TryUpgradeIndividual()) RetroTerminalVisuals.PlayConfirm();
+                            else RetroTerminalVisuals.PlayDenied();
+                        });
+                });
+
+                // Convert Standard -> Large (or Cancel 75% refund while converting)
+                w.convertBtn = CreateTextRoundedButton(row.transform, "ConvertBtn", "LRG",
+                    new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), RetroTerminalVisuals.TealDim, RetroTerminalVisuals.Teal, 20f);
+                RectTransform convRt = w.convertBtn.GetComponent<RectTransform>();
+                convRt.pivot = new Vector2(1f, 0.5f);
+                convRt.anchoredPosition = new Vector2(-78f, 0f);
+                convRt.sizeDelta = new Vector2(144f, 68f);
+                w.convertBtnText = w.convertBtn.GetComponentInChildren<TextMeshProUGUI>();
+                w.convertBtn.onClick.AddListener(() =>
+                {
+                    if (GridBuildingManager.Instance == null || capturedPlaced == null)
+                    {
+                        RetroTerminalVisuals.PlayDenied();
+                        return;
+                    }
+
+                    if (capturedPlaced.IsConverting)
+                    {
+                        int refund = EconomyManager.Instance != null
+                            ? EconomyManager.Instance.CalculateUpgradeCancelRefund(capturedPlaced.ConversionCostPaid, capturedPlaced.ConversionProgress01)
+                            : 0;
+                        OpenConfirmModal(
+                            "CANCEL CONVERT?",
+                            $"+{refund} CR",
+                            RetroTerminalVisuals.Coral,
+                            "icon_alert",
+                            () =>
+                            {
+                                if (GridBuildingManager.Instance.TryCancelConversion(capturedPlaced, out _)) RetroTerminalVisuals.PlayTick();
+                                else RetroTerminalVisuals.PlayDenied();
+                            });
+                    }
+                    else
+                    {
+                        int convCost = GridBuildingManager.Instance.GetConversionCost(capturedPlaced);
+                        int curCr = EconomyManager.Instance != null ? EconomyManager.Instance.CurrentCredits : 0;
+                        if (!capturedPlaced.CanConvertToLarge || curCr < convCost)
+                        {
+                            RetroTerminalVisuals.PlayDenied();
+                            return;
+                        }
+                        OpenConfirmModal(
+                            $"CONVERT {StripSizeTag(capturedPlaced.DisplayLabel)}?",
+                            $"-{convCost} CR",
+                            RetroTerminalVisuals.Teal,
+                            "icon_drill",
+                            () =>
+                            {
+                                if (GridBuildingManager.Instance.TryStartConversion(capturedPlaced, out _)) RetroTerminalVisuals.PlayConfirm();
+                                else RetroTerminalVisuals.PlayDenied();
+                            });
+                    }
+                });
+
+                // Demolish icon button (opens confirmation modal)
+                w.demolishBtn = CreateIconSquareButton(row.transform, "DemolishBtn", "icon_close",
+                    new Vector2(1f, 0.5f), new Vector2(-36f, 0f), new Vector2(64f, 68f),
+                    RetroTerminalVisuals.CoralDim, RetroTerminalVisuals.Coral);
+                w.demolishBtn.onClick.AddListener(() =>
+                {
+                    if (capturedPlaced != null && capturedPlaced.CanDemolishNow)
+                    {
+                        OpenConfirmModal(
+                            $"REMOVE {StripSizeTag(capturedPlaced.DisplayLabel)}?",
+                            $"+{capturedPlaced.CalculateDemolitionRefund()} CR",
+                            RetroTerminalVisuals.Coral,
+                            "icon_alert",
+                            () =>
+                            {
+                                if (GridBuildingManager.Instance != null
+                                    && GridBuildingManager.Instance.TryDemolishFacility(capturedPlaced, out _, out _))
+                                {
+                                    RetroTerminalVisuals.PlayConfirm();
+                                }
+                                else
+                                {
+                                    RetroTerminalVisuals.PlayDenied();
+                                }
+                            });
+                    }
+                    else
+                    {
+                        RetroTerminalVisuals.PlayDenied();
+                    }
                 });
 
                 m_facilityButtons.Add(w.priorityBtn);
                 m_facilityButtons.Add(w.upgradeBtn);
+                m_facilityButtons.Add(w.convertBtn);
+                m_facilityButtons.Add(w.demolishBtn);
                 m_facilityRows.Add(w);
             }
 
@@ -406,7 +550,236 @@ namespace SpaceDorr.UI
         }
 
         // =====================================================================
-        // TAB 3: TECH (Clean 2x2 Semiotic Tiles, Zero Corner Brackets)
+        // TAB 3: ZONES (Expansion Zones & Automated Excavation)
+        // =====================================================================
+        private GameObject BuildZonesTab(Transform parent)
+        {
+            GameObject page = CreateRect(parent, "Tab_Zones", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+
+            GameObject scrollObj = CreateRect(page.transform, "ZoneScroll", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            ScrollRect scroll = scrollObj.AddComponent<ScrollRect>();
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.scrollSensitivity = 36f;
+
+            GameObject viewport = CreateRect(scrollObj.transform, "Viewport", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            viewport.AddComponent<Image>().color = Color.clear;
+            viewport.AddComponent<RectMask2D>();
+            scroll.viewport = viewport.GetComponent<RectTransform>();
+
+            GameObject content = CreateRect(viewport.transform, "Content", new Vector2(0f, 1f), new Vector2(1f, 1f), Vector2.zero, Vector2.zero);
+            m_zoneListRoot = content.GetComponent<RectTransform>();
+            m_zoneListRoot.pivot = new Vector2(0.5f, 1f);
+
+            VerticalLayoutGroup layout = content.AddComponent<VerticalLayoutGroup>();
+            layout.spacing = 14f;
+            layout.childControlWidth = true;
+            layout.childControlHeight = false;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+
+            ContentSizeFitter fitter = content.AddComponent<ContentSizeFitter>();
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            scroll.content = m_zoneListRoot;
+            return page;
+        }
+
+        private void RebuildZoneRows()
+        {
+            if (m_zoneListRoot == null) return;
+
+            if (m_focusRingObj != null && m_canvasObj != null)
+            {
+                m_focusRingObj.transform.SetParent(m_canvasObj.transform, false);
+                m_focusRingObj.SetActive(false);
+            }
+
+            for (int i = 0; i < m_zoneRows.Count; i++)
+            {
+                if (m_zoneRows[i].root != null) Destroy(m_zoneRows[i].root);
+            }
+            m_zoneRows.Clear();
+            m_zoneButtons.Clear();
+
+            if (ExcavationManager.Instance == null) return;
+            IReadOnlyList<BuildZoneGrid> zones = ExcavationManager.Instance.Zones;
+
+            for (int i = 0; i < zones.Count; i++)
+            {
+                BuildZoneGrid zone = zones[i];
+                if (zone == null) continue;
+
+                GameObject row = new GameObject($"Zone_{zone.ZoneId}", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+                row.transform.SetParent(m_zoneListRoot, false);
+                row.GetComponent<LayoutElement>().preferredHeight = 148f;
+                row.GetComponent<Image>().color = Color.clear;
+
+                CreatePanel(row.transform, "Rule", new Vector2(0f, 0f), new Vector2(1f, 0f), Vector2.zero, new Vector2(0f, 2f), RetroTerminalVisuals.DividerLine).raycastTarget = false;
+
+                ZoneRowWidgets w = new ZoneRowWidgets { root = row, zone = zone };
+
+                w.badgeBg = CreateRoundedPanel(row.transform, "Badge",
+                    new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(4f, -42f), new Vector2(88f, 42f), RetroTerminalVisuals.TileSurfaceHover);
+                CreateIcon(w.badgeBg.transform, "ZoneIcon", zone.IsUnlocked ? "icon_overview" : "icon_lock",
+                    new Vector2(0.5f, 0.5f), new Vector2(48f, 48f), zone.IsUnlocked ? RetroTerminalVisuals.MintGreen : RetroTerminalVisuals.Amber);
+
+                w.titleText = CreateText(row.transform, "Title", zone.DisplayName.ToUpperInvariant(), 28f, FontStyles.Bold, RetroTerminalVisuals.CreamInk,
+                    new Vector2(0f, 0.54f), new Vector2(0.46f, 0.90f), new Vector2(110f, 0f), Vector2.zero, TextAlignmentOptions.Left);
+
+                w.statusPillBg = CreateRoundedPanel(row.transform, "StatusPill",
+                    new Vector2(0f, 0.22f), new Vector2(0f, 0.22f), new Vector2(110f, -18f), new Vector2(214f, 18f), RetroTerminalVisuals.MutedInk);
+                w.statusText = CreateText(w.statusPillBg.transform, "Text", "LOCK", 17f, FontStyles.Bold, RetroTerminalVisuals.DarkInk,
+                    Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, TextAlignmentOptions.Center);
+
+                CreateInlineStat(row.transform, "Slots", "icon_drill", 0.44f, RetroTerminalVisuals.CreamInk, out w.slotText);
+                CreateInlineStat(row.transform, "Power", "icon_power", 0.57f, RetroTerminalVisuals.Teal, out w.powerText);
+
+                GameObject barObj = CreateRect(row.transform, "ExcBar", new Vector2(0.22f, 0.14f), new Vector2(0.68f, 0.30f), Vector2.zero, Vector2.zero);
+                w.progressBarRoot = barObj;
+                w.progressSegs = CreateSegmentedBar(barObj.transform, "Segs", 10, 6f, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                barObj.SetActive(false);
+
+                BuildZoneGrid capturedZone = zone;
+                w.actionBtn = CreateTextRoundedButton(row.transform, "ActionBtn", "DIG",
+                    new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), RetroTerminalVisuals.Amber, RetroTerminalVisuals.DarkInk, 24f);
+                RectTransform aRt = w.actionBtn.GetComponent<RectTransform>();
+                aRt.pivot = new Vector2(1f, 0.5f);
+                aRt.anchoredPosition = new Vector2(-8f, 0f);
+                aRt.sizeDelta = new Vector2(248f, 74f);
+                w.actionBtnBg = w.actionBtn.GetComponent<Image>();
+                w.actionBtnText = w.actionBtn.GetComponentInChildren<TextMeshProUGUI>();
+                w.actionBtn.onClick.AddListener(() =>
+                {
+                    ExcavationManager mgr = ExcavationManager.Instance;
+                    if (mgr == null || capturedZone.IsUnlocked)
+                    {
+                        RetroTerminalVisuals.PlayDenied();
+                        return;
+                    }
+
+                    if (mgr.ActiveZone == capturedZone)
+                    {
+                        int refund = mgr.GetCurrentCancelRefund();
+                        OpenConfirmModal(
+                            "STOP EXCAVATION?",
+                            $"+{refund} CR",
+                            RetroTerminalVisuals.Coral,
+                            "icon_alert",
+                            () =>
+                            {
+                                if (mgr.TryCancelExcavation(out _)) RetroTerminalVisuals.PlayTick();
+                                else RetroTerminalVisuals.PlayDenied();
+                            });
+                    }
+                    else
+                    {
+                        int cost = capturedZone.Config != null ? capturedZone.Config.ExcavationCostCredits : 0;
+                        int prevRefund = mgr.HasActiveExcavation ? mgr.GetCurrentCancelRefund() : 0;
+                        int curCr = EconomyManager.Instance != null ? EconomyManager.Instance.CurrentCredits : 0;
+                        if (curCr + prevRefund < cost)
+                        {
+                            RetroTerminalVisuals.PlayDenied();
+                            return;
+                        }
+                        string title = mgr.HasActiveExcavation
+                            ? $"MOVE TO {capturedZone.DisplayName.ToUpperInvariant()}?"
+                            : $"EXCAVATE {capturedZone.DisplayName.ToUpperInvariant()}?";
+                        string detail = prevRefund > 0 ? $"-{cost} CR (+{prevRefund})" : $"-{cost} CR";
+                        OpenConfirmModal(
+                            title,
+                            detail,
+                            RetroTerminalVisuals.Amber,
+                            "icon_lock",
+                            () =>
+                            {
+                                if (mgr.TryStartOrRelocateExcavation(capturedZone, out _)) RetroTerminalVisuals.PlayConfirm();
+                                else RetroTerminalVisuals.PlayDenied();
+                            });
+                    }
+                });
+
+                m_zoneButtons.Add(w.actionBtn);
+                m_zoneRows.Add(w);
+            }
+
+            if (m_activeTab == 3) RebuildActiveNavList();
+        }
+
+        private void BuildConfirmModal(Transform parent)
+        {
+            m_confirmModalObj = CreatePanel(parent, "ConfirmModalOverlay", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.02f, 0.04f, 0.06f, 0.86f)).gameObject;
+
+            Image card = CreateRoundedPanel(m_confirmModalObj.transform, "ModalCard",
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-300f, -172f), new Vector2(300f, 172f), RetroTerminalVisuals.TileSurface);
+
+            m_confirmModalIcon = CreateIcon(card.transform, "AlertIcon", "icon_alert", new Vector2(0.5f, 0.80f), new Vector2(56f, 56f), RetroTerminalVisuals.Amber);
+
+            m_confirmModalTitle = CreateText(card.transform, "Title", "CONFIRM?", 28f, FontStyles.Bold, RetroTerminalVisuals.CreamInk,
+                new Vector2(0.06f, 0.52f), new Vector2(0.94f, 0.70f), Vector2.zero, Vector2.zero, TextAlignmentOptions.Center);
+
+            m_confirmModalDetail = CreateText(card.transform, "Detail", "-0 CR", 34f, FontStyles.Bold, RetroTerminalVisuals.MintGreen,
+                new Vector2(0.06f, 0.34f), new Vector2(0.94f, 0.52f), Vector2.zero, Vector2.zero, TextAlignmentOptions.Center);
+
+            m_confirmYesBtn = CreateTextRoundedButton(card.transform, "ConfirmYes", "YES",
+                new Vector2(0.08f, 0.08f), new Vector2(0.47f, 0.28f), RetroTerminalVisuals.Amber, RetroTerminalVisuals.DarkInk, 26f);
+            m_confirmYesBg = m_confirmYesBtn.GetComponent<Image>();
+            m_confirmYesBtn.onClick.AddListener(() =>
+            {
+                Action action = m_pendingConfirmAction;
+                CloseConfirmModal();
+                action?.Invoke();
+                if (m_activeTab == 2) RebuildFacilityRows();
+                else if (m_activeTab == 3) RebuildZoneRows();
+                RefreshAll();
+            });
+
+            m_confirmNoBtn = CreateTextRoundedButton(card.transform, "ConfirmNo", "NO",
+                new Vector2(0.53f, 0.08f), new Vector2(0.92f, 0.28f), RetroTerminalVisuals.TileSurfaceHover, RetroTerminalVisuals.CreamInk, 26f);
+            m_confirmNoBtn.onClick.AddListener(() =>
+            {
+                RetroTerminalVisuals.PlayTick();
+                CloseConfirmModal();
+            });
+
+            m_confirmModalObj.SetActive(false);
+        }
+
+        private void OpenConfirmModal(string title, string detail, Color accentColor, string iconName, Action onConfirm)
+        {
+            if (m_confirmModalObj == null) return;
+            m_pendingConfirmAction = onConfirm;
+            if (m_confirmModalTitle != null) m_confirmModalTitle.text = title;
+            if (m_confirmModalDetail != null)
+            {
+                m_confirmModalDetail.text = detail;
+                m_confirmModalDetail.color = accentColor;
+            }
+            if (m_confirmModalIcon != null)
+            {
+                m_confirmModalIcon.sprite = RetroTerminalVisuals.GetIcon(iconName);
+                m_confirmModalIcon.color = accentColor;
+            }
+            if (m_confirmYesBg != null) m_confirmYesBg.color = accentColor;
+
+            m_confirmModalObj.SetActive(true);
+            m_activeFocusButton = m_confirmNoBtn;
+            UpdateFocusRing();
+        }
+
+        private void CloseConfirmModal()
+        {
+            m_pendingConfirmAction = null;
+            if (m_confirmModalObj != null && m_confirmModalObj.activeSelf)
+            {
+                m_confirmModalObj.SetActive(false);
+                m_activeFocusButton = FindFirstInteractableButton(m_activeNavButtons);
+                UpdateFocusRing();
+            }
+        }
+
+        // =====================================================================
+        // TAB 4: TECH (Clean 2x2 Semiotic Tiles, Zero Corner Brackets)
         // =====================================================================
         private GameObject BuildUpgradesTab(Transform parent)
         {
@@ -467,7 +840,8 @@ namespace SpaceDorr.UI
                 case 0: m_activeNavButtons.AddRange(m_overviewButtons); break;
                 case 1: m_activeNavButtons.AddRange(m_marketButtons); break;
                 case 2: m_activeNavButtons.AddRange(m_facilityButtons); break;
-                case 3: m_activeNavButtons.AddRange(m_upgradeButtons); break;
+                case 3: m_activeNavButtons.AddRange(m_zoneButtons); break;
+                case 4: m_activeNavButtons.AddRange(m_upgradeButtons); break;
             }
         }
 
@@ -611,10 +985,10 @@ namespace SpaceDorr.UI
                 w.titleText.text = StripSizeTag(w.facility.DisplayLabel);
 
                 string st = w.facility.GetStatusText();
-                string shortStatus = st == "PRODUCING" ? "ON" : (st == "STORAGE FULL" ? "FULL" : (st == "DAMAGED" ? "DMG" : "OFF"));
+                string shortStatus = st == "PRODUCING" ? "ON" : (st == "CONVERTING" ? "CONV" : (st == "STORAGE FULL" ? "FULL" : (st == "DAMAGED" ? "DMG" : "OFF")));
                 Color badgeCol = st == "PRODUCING"
                     ? RetroTerminalVisuals.MintGreen
-                    : (st == "DAMAGED" ? RetroTerminalVisuals.Coral : RetroTerminalVisuals.Amber);
+                    : (st == "DAMAGED" ? RetroTerminalVisuals.Coral : (st == "CONVERTING" ? RetroTerminalVisuals.Teal : RetroTerminalVisuals.Amber));
                 w.statusPillBg.color = badgeCol;
                 w.statusText.text = shortStatus;
 
@@ -651,11 +1025,42 @@ namespace SpaceDorr.UI
                 else
                 {
                     w.upgradeBtnText.text = nextCost.ToString();
-                    w.upgradeBtn.interactable = credits >= nextCost;
+                    w.upgradeBtn.interactable = credits >= nextCost && !w.facility.IsConversionPaused;
+                }
+
+                // Convert Standard -> Large button
+                if (w.convertBtn != null && w.convertBtnText != null)
+                {
+                    PlacedFacility pf = w.placed;
+                    if (pf != null && pf.IsConverting)
+                    {
+                        int pct = Mathf.RoundToInt(pf.ConversionProgress01 * 100f);
+                        w.convertBtnText.text = $"{pct}% X";
+                        w.convertBtn.interactable = true;
+                    }
+                    else if (pf != null && pf.CanConvertToLarge && GridBuildingManager.Instance != null)
+                    {
+                        int convCost = GridBuildingManager.Instance.GetConversionCost(pf);
+                        w.convertBtnText.text = $"LRG {convCost}";
+                        w.convertBtn.interactable = credits >= convCost;
+                    }
+                    else
+                    {
+                        w.convertBtnText.text = "MAX";
+                        w.convertBtn.interactable = false;
+                    }
+                }
+
+                if (w.demolishBtn != null)
+                {
+                    w.demolishBtn.interactable = w.placed != null && w.placed.CanDemolishNow;
                 }
             }
 
-            // Tab 3: TECH (Upgrades 2x2)
+            // Tab 3: ZONES (Expansion & Excavation)
+            RefreshZoneRows(credits);
+
+            // Tab 4: TECH (Upgrades 2x2)
             RefreshUpgradeTile(0, CentralStorage.Instance != null ? CentralStorage.Instance.CapacityUpgradeTrack : null,
                 CentralStorage.Instance != null ? CentralStorage.Instance.CapacityUpgradeLevel : 0, credits, "", false, false);
             RefreshUpgradeTile(1, PowerGridManager.Instance != null ? PowerGridManager.Instance.GeneratorCapacityTrack : null,
@@ -667,6 +1072,64 @@ namespace SpaceDorr.UI
 
             EnsureValidFocus();
             if (IsAnyOpen) UpdateFocusRing();
+        }
+
+        private void RefreshZoneRows(int credits)
+        {
+            if (ExcavationManager.Instance == null) return;
+            ExcavationManager mgr = ExcavationManager.Instance;
+
+            if (m_zoneRows.Count != mgr.Zones.Count)
+            {
+                RebuildZoneRows();
+            }
+
+            for (int i = 0; i < m_zoneRows.Count; i++)
+            {
+                ZoneRowWidgets w = m_zoneRows[i];
+                BuildZoneGrid z = w.zone;
+                if (z == null) continue;
+
+                bool isExcavating = mgr.ActiveZone == z;
+                bool isPaused = isExcavating && mgr.IsPausedForPower;
+                int cost = z.Config != null ? z.Config.ExcavationCostCredits : 0;
+                int pwr = z.Config != null ? z.Config.ExcavationPowerDraw : 25;
+
+                w.slotText.text = $"{z.CurrentMiningFacilityCount}/{z.MaxMiningFacilitySlots}";
+                w.powerText.text = pwr.ToString();
+
+                if (z.IsUnlocked)
+                {
+                    w.statusPillBg.color = RetroTerminalVisuals.MintGreen;
+                    w.statusText.text = "OPEN";
+                    w.progressBarRoot.SetActive(false);
+                    w.actionBtnText.text = "OPEN";
+                    w.actionBtnBg.color = RetroTerminalVisuals.TileSurface;
+                    w.actionBtn.interactable = false;
+                }
+                else if (isExcavating)
+                {
+                    int pct = Mathf.RoundToInt(mgr.Progress01 * 100f);
+                    int refund = mgr.GetCurrentCancelRefund();
+                    w.statusPillBg.color = isPaused ? RetroTerminalVisuals.Coral : RetroTerminalVisuals.Amber;
+                    w.statusText.text = isPaused ? "HOLD" : $"{pct}%";
+                    w.progressBarRoot.SetActive(true);
+                    UpdateSegmentedBar(w.progressSegs, mgr.Progress01, isPaused ? RetroTerminalVisuals.Coral : RetroTerminalVisuals.Teal);
+                    w.actionBtnText.text = $"STOP +{refund}";
+                    w.actionBtnBg.color = RetroTerminalVisuals.CoralDim;
+                    w.actionBtn.interactable = true;
+                }
+                else
+                {
+                    int prevRefund = mgr.HasActiveExcavation ? mgr.GetCurrentCancelRefund() : 0;
+                    w.statusPillBg.color = RetroTerminalVisuals.MutedInk;
+                    w.statusText.text = "LOCK";
+                    w.progressBarRoot.SetActive(false);
+                    w.actionBtnText.text = mgr.HasActiveExcavation ? $"MOVE {cost}" : $"DIG {cost}";
+                    w.actionBtnBg.color = RetroTerminalVisuals.Amber;
+                    w.actionBtn.interactable = (credits + prevRefund) >= cost;
+                }
+            }
         }
 
         private void RefreshUpgradeTile(int index, UpgradeTrackSO track, int currentLevel, int credits, string suffix, bool isPercent, bool isNegative)
@@ -712,18 +1175,76 @@ namespace SpaceDorr.UI
 
         private void TriggerGlobalUpgrade(int index)
         {
-            bool ok = false;
+            string title = "TECH";
+            UpgradeTrackSO track = null;
+            int currentLevel = 0;
+            Action execute = null;
+
             switch (index)
             {
-                case 0: ok = CentralStorage.Instance != null && CentralStorage.Instance.TryUpgradeCapacity(); break;
-                case 1: ok = PowerGridManager.Instance != null && PowerGridManager.Instance.TryUpgradeGeneratorCapacity(); break;
-                case 2: ok = MiningManager.Instance != null && MiningManager.Instance.TryUpgradeGlobalRate(); break;
-                case 3: ok = MiningManager.Instance != null && MiningManager.Instance.TryUpgradeGlobalPowerOpt(); break;
+                case 0:
+                    title = "STORAGE";
+                    if (CentralStorage.Instance != null)
+                    {
+                        track = CentralStorage.Instance.CapacityUpgradeTrack;
+                        currentLevel = CentralStorage.Instance.CapacityUpgradeLevel;
+                        execute = () =>
+                        {
+                            if (CentralStorage.Instance.TryUpgradeCapacity()) RetroTerminalVisuals.PlayConfirm();
+                            else RetroTerminalVisuals.PlayDenied();
+                        };
+                    }
+                    break;
+                case 1:
+                    title = "POWER";
+                    if (PowerGridManager.Instance != null)
+                    {
+                        track = PowerGridManager.Instance.GeneratorCapacityTrack;
+                        currentLevel = PowerGridManager.Instance.GeneratorUpgradeLevel;
+                        execute = () =>
+                        {
+                            if (PowerGridManager.Instance.TryUpgradeGeneratorCapacity()) RetroTerminalVisuals.PlayConfirm();
+                            else RetroTerminalVisuals.PlayDenied();
+                        };
+                    }
+                    break;
+                case 2:
+                    title = "OUTPUT";
+                    if (MiningManager.Instance != null)
+                    {
+                        track = MiningManager.Instance.GlobalRateTrack;
+                        currentLevel = MiningManager.Instance.GlobalRateLevel;
+                        execute = () =>
+                        {
+                            if (MiningManager.Instance.TryUpgradeGlobalRate()) RetroTerminalVisuals.PlayConfirm();
+                            else RetroTerminalVisuals.PlayDenied();
+                        };
+                    }
+                    break;
+                case 3:
+                    title = "EFFICIENCY";
+                    if (MiningManager.Instance != null)
+                    {
+                        track = MiningManager.Instance.GlobalPowerOptTrack;
+                        currentLevel = MiningManager.Instance.GlobalPowerOptLevel;
+                        execute = () =>
+                        {
+                            if (MiningManager.Instance.TryUpgradeGlobalPowerOpt()) RetroTerminalVisuals.PlayConfirm();
+                            else RetroTerminalVisuals.PlayDenied();
+                        };
+                    }
+                    break;
             }
 
-            if (ok) RetroTerminalVisuals.PlayConfirm();
-            else RetroTerminalVisuals.PlayDenied();
-            RefreshAll();
+            int nextCost = track != null ? track.GetCostForNextLevel(currentLevel) : -1;
+            int curCr = EconomyManager.Instance != null ? EconomyManager.Instance.CurrentCredits : 0;
+            if (execute == null || nextCost < 0 || curCr < nextCost)
+            {
+                RetroTerminalVisuals.PlayDenied();
+                return;
+            }
+
+            OpenConfirmModal($"UPGRADE {title}?", $"-{nextCost} CR", RetroTerminalVisuals.Amber, "icon_upgrade", execute);
         }
 
         private void AdjustReserved(int delta)
@@ -886,35 +1407,43 @@ namespace SpaceDorr.UI
             btn.navigation = nav;
 
             HorizontalLayoutGroup hlg = obj.AddComponent<HorizontalLayoutGroup>();
+            hlg.padding = new RectOffset(10, 10, 6, 6);
             hlg.childAlignment = TextAnchor.MiddleCenter;
-            hlg.spacing = 12f;
-            hlg.childControlWidth = false;
-            hlg.childControlHeight = false;
+            hlg.spacing = 8f;
+            hlg.childControlWidth = true;
+            hlg.childControlHeight = true;
             hlg.childForceExpandWidth = false;
             hlg.childForceExpandHeight = false;
 
             GameObject iconObj = new GameObject("Icon", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
             iconObj.transform.SetParent(obj.transform, false);
+            iconObj.GetComponent<RectTransform>().sizeDelta = new Vector2(iconSize, iconSize);
             LayoutElement ile = iconObj.GetComponent<LayoutElement>();
+            ile.minWidth = iconSize;
+            ile.minHeight = iconSize;
             ile.preferredWidth = iconSize;
             ile.preferredHeight = iconSize;
+            ile.flexibleWidth = 0f;
+            ile.flexibleHeight = 0f;
             Image iconImg = iconObj.GetComponent<Image>();
             iconImg.sprite = RetroTerminalVisuals.GetIcon(iconName);
             iconImg.preserveAspect = true;
             iconImg.color = fgCol;
             iconImg.raycastTarget = false;
 
-            GameObject txtObj = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI), typeof(ContentSizeFitter));
+            GameObject txtObj = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI), typeof(LayoutElement));
             txtObj.transform.SetParent(obj.transform, false);
-            ContentSizeFitter csf = txtObj.GetComponent<ContentSizeFitter>();
-            csf.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-            csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            LayoutElement tle = txtObj.GetComponent<LayoutElement>();
+            tle.flexibleWidth = 0f;
+            tle.flexibleHeight = 0f;
             TextMeshProUGUI tmp = txtObj.GetComponent<TextMeshProUGUI>();
             tmp.text = label;
             tmp.fontSize = fontSize;
             tmp.fontStyle = FontStyles.Bold;
             tmp.color = fgCol;
             tmp.alignment = TextAlignmentOptions.Center;
+            tmp.textWrappingMode = TextWrappingModes.NoWrap;
+            tmp.overflowMode = TextOverflowModes.Overflow;
             tmp.raycastTarget = false;
             return btn;
         }

@@ -88,7 +88,7 @@ namespace SpaceDorr.Player
 
         [FormerlySerializedAs("fpsMuzzleLocalOffset")]
         [Tooltip("Offset titik laras lokal pada model senjata (bisa diatur live saat Play Mode).")]
-        [SerializeField] private Vector3 m_fpsMuzzleLocalOffset = new Vector3(0f, 0.016f, 0.50f);
+        [SerializeField] private Vector3 m_fpsMuzzleLocalOffset = new Vector3(0f, 0.02f, 0.56f);
 
         [FormerlySerializedAs("fpsCustomMuzzlePoint")]
         [Tooltip("Transform kustom opsional untuk mengganti titik keluarnya proyektil secara langsung.")]
