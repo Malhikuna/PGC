@@ -34,6 +34,7 @@ namespace SpaceDorr.Mining
         [SerializeField] private Renderer m_statusLampRenderer;
 
         private bool m_isPowered;
+        private bool m_isConversionPaused;
         private bool m_registeredWithMining;
         private bool m_registeredWithPower;
         private MaterialPropertyBlock m_propBlock;
@@ -45,12 +46,13 @@ namespace SpaceDorr.Mining
         public int IndividualUpgradeLevel => m_individualUpgradeLevel;
         public FacilityOperationalState State => m_state;
         public bool IsOperational => m_state == FacilityOperationalState.Operational;
+        public bool IsConversionPaused => m_isConversionPaused;
 
         // IPowerConsumer
         public string ConsumerId => m_instanceId;
         public PowerPriority Priority => m_priority;
         public int RegistrationOrder => m_registrationOrder;
-        public bool RequiresPower => IsOperational;
+        public bool RequiresPower => IsOperational && !m_isConversionPaused;
         public bool IsPowered => m_isPowered;
 
         public int PowerDraw
@@ -71,7 +73,7 @@ namespace SpaceDorr.Mining
         {
             get
             {
-                if (!IsOperational || !m_isPowered || m_definition == null) return 0f;
+                if (!IsOperational || m_isConversionPaused || !m_isPowered || m_definition == null) return 0f;
                 if (CentralStorage.Instance != null && CentralStorage.Instance.IsFull) return 0f;
 
                 float baseRate = m_definition.BaseMiningRatePerSecond;
@@ -88,6 +90,7 @@ namespace SpaceDorr.Mining
         public string GetStatusText()
         {
             if (!IsOperational) return "DAMAGED";
+            if (m_isConversionPaused) return "CONVERTING";
             if (!m_isPowered) return "NO POWER";
             if (CentralStorage.Instance != null && CentralStorage.Instance.IsFull) return "STORAGE FULL";
             return "PRODUCING";
@@ -184,8 +187,70 @@ namespace SpaceDorr.Mining
             }
 
             m_individualUpgradeLevel++;
+            PlacedFacility placed = GetComponent<PlacedFacility>();
+            if (placed != null)
+            {
+                placed.RecordIndividualUpgradeSpent(cost);
+            }
             GameEvents.RaiseFacilityStateChanged(m_instanceId, IsOperational);
             return true;
+        }
+
+        /// <summary>Menjeda/melanjutkan produksi &amp; konsumsi daya saat konversi Standard -> Large berjalan.</summary>
+        public void SetConversionPaused(bool paused)
+        {
+            if (m_isConversionPaused == paused) return;
+            m_isConversionPaused = paused;
+            if (PowerGridManager.Instance != null)
+            {
+                PowerGridManager.Instance.NotifyConsumerChanged();
+            }
+            UpdateStatusLamp();
+            GameEvents.RaiseFacilityStateChanged(m_instanceId, IsOperational);
+        }
+
+        /// <summary>Inisialisasi runtime saat fasilitas tambang baru dibangun dari GridBuildingManager.</summary>
+        public void ConfigureRuntime(
+            FacilityDefinitionSO definition,
+            UpgradeTrackSO individualUpgradeTrack,
+            string instanceId,
+            string displayLabel,
+            int registrationOrder,
+            Transform rotatingDrillVisual,
+            Renderer statusLampRenderer)
+        {
+            m_definition = definition;
+            m_individualUpgradeTrack = individualUpgradeTrack;
+            m_instanceId = instanceId;
+            m_displayLabel = displayLabel;
+            m_registrationOrder = registrationOrder;
+            m_priority = definition != null ? definition.DefaultPowerPriority : PowerPriority.Normal;
+            m_state = FacilityOperationalState.Operational;
+            m_isConversionPaused = false;
+            m_rotatingDrillVisual = rotatingDrillVisual;
+            m_statusLampRenderer = statusLampRenderer;
+            TryRegisterManagers();
+            if (PowerGridManager.Instance != null)
+            {
+                PowerGridManager.Instance.NotifyConsumerChanged();
+            }
+            UpdateStatusLamp();
+        }
+
+        /// <summary>Menerapkan definisi &amp; visual baru setelah konversi Standard -> Large selesai.</summary>
+        public void ApplyConvertedDefinition(
+            FacilityDefinitionSO newDefinition,
+            Transform newRotatingVisual,
+            Renderer newLampRenderer)
+        {
+            m_definition = newDefinition;
+            m_rotatingDrillVisual = newRotatingVisual;
+            m_statusLampRenderer = newLampRenderer;
+            if (PowerGridManager.Instance != null)
+            {
+                PowerGridManager.Instance.NotifyConsumerChanged();
+            }
+            UpdateStatusLamp();
         }
 
         /// <summary>Mengubah status biner fasilitas (Operational / Damaged) sesuai GDD §5.5.</summary>
@@ -226,7 +291,7 @@ namespace SpaceDorr.Mining
             {
                 lampColor = new Color(0.95f, 0.22f, 0.22f); // Merah = Damaged
             }
-            else if (!m_isPowered || (CentralStorage.Instance != null && CentralStorage.Instance.IsFull))
+            else if (m_isConversionPaused || !m_isPowered || (CentralStorage.Instance != null && CentralStorage.Instance.IsFull))
             {
                 lampColor = new Color(1.0f, 0.72f, 0.18f); // Amber = No Power / Storage Full
             }

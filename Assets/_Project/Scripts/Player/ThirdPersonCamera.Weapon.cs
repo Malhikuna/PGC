@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using SpaceDorr.Core;
 using SpaceDorr.Spaceship;
+using SpaceDorr.Building;
 using SpaceDorr.Combat;
 using SpaceDorr.UI;
 
@@ -13,6 +14,8 @@ namespace SpaceDorr.Player
     /// </summary>
     public partial class ThirdPersonCamera
     {
+        private bool m_hasPrefabMuzzlePoint;
+
         private void SetFpsWeaponVisible(bool visible)
         {
             if (visible && m_fpsWeaponInstance == null)
@@ -78,16 +81,17 @@ namespace SpaceDorr.Player
                 if (existingMuzzle != null)
                 {
                     m_fpsMuzzlePoint = existingMuzzle;
+                    m_hasPrefabMuzzlePoint = true;
                 }
                 else
                 {
                     GameObject muzzleObj = new GameObject("FPS_MuzzlePoint");
                     muzzleObj.transform.SetParent(m_fpsWeaponInstance.transform, false);
                     m_fpsMuzzlePoint = muzzleObj.transform;
+                    m_fpsMuzzlePoint.localPosition = m_fpsMuzzleLocalOffset;
+                    m_fpsMuzzlePoint.localRotation = Quaternion.identity;
+                    m_hasPrefabMuzzlePoint = false;
                 }
-
-                m_fpsMuzzlePoint.localPosition = m_fpsMuzzleLocalOffset;
-                m_fpsMuzzlePoint.localRotation = Quaternion.identity;
             }
 
             if (m_fpsMuzzlePoint != null && m_fpsMuzzleFlashVfx == null)
@@ -116,7 +120,7 @@ namespace SpaceDorr.Player
 
         private void UpdateFpsWeaponViewmodel(float dt)
         {
-            bool menuOpen = ManagementConsoleUI.IsAnyOpen || (GameManager.Instance != null
+            bool menuOpen = ManagementConsoleUI.IsAnyOpen || GridBuildingManager.IsBuildModeActive || (GameManager.Instance != null
                 && (GameManager.Instance.IsPaused || GameManager.Instance.IsUpgradeMenuOpen || GameManager.Instance.IsGameOver));
             bool shouldShow = !m_isSpaceshipMode && m_enableFirstPersonCharacter && m_showFpsWeaponViewmodel && !menuOpen;
             SetFpsWeaponVisible(shouldShow);
@@ -138,8 +142,8 @@ namespace SpaceDorr.Player
             Vector3 bobVec = new Vector3(m_currentBobOffset.x * 0.45f, m_currentBobOffset.y * 0.55f, 0f);
             ApplyWeaponTransform(bobVec);
 
-            // Sinkronisasi perubahan Inspector pada m_fpsMuzzleLocalOffset secara live saat Play Mode
-            if (m_fpsMuzzlePoint != null && m_fpsMuzzlePoint.localPosition != m_fpsMuzzleLocalOffset)
+            // Sinkronisasi live m_fpsMuzzleLocalOffset hanya jika prefab belum punya child FPS_MuzzlePoint kustom
+            if (!m_hasPrefabMuzzlePoint && m_fpsMuzzlePoint != null && m_fpsMuzzlePoint.localPosition != m_fpsMuzzleLocalOffset)
             {
                 m_fpsMuzzlePoint.localPosition = m_fpsMuzzleLocalOffset;
             }
@@ -269,5 +273,34 @@ namespace SpaceDorr.Player
             m_fpsWeaponHolder.localPosition = m_fpsWeaponLocalOffset + m_weaponSwayOffset + bobVec + new Vector3(0f, 0f, m_weaponRecoilZ);
             m_fpsWeaponHolder.localRotation = Quaternion.Euler(m_fpsWeaponLocalEuler.x + m_weaponRecoilPitch, m_fpsWeaponLocalEuler.y, m_fpsWeaponLocalEuler.z - m_currentStrafeRoll * 0.6f);
         }
+
+#if UNITY_EDITOR
+        private void OnDrawGizmosSelected()
+        {
+            if (m_isSpaceshipMode || !m_enableFirstPersonCharacter || !m_showFpsWeaponViewmodel) return;
+
+            Vector3 muzzleWorld;
+            Vector3 muzzleForward = transform.forward;
+            if (m_fpsCustomMuzzlePoint != null && m_fpsCustomMuzzlePoint.gameObject.activeInHierarchy)
+            {
+                muzzleWorld = m_fpsCustomMuzzlePoint.position;
+                muzzleForward = m_fpsCustomMuzzlePoint.forward;
+            }
+            else if (Application.isPlaying && m_fpsMuzzlePoint != null)
+            {
+                muzzleWorld = m_fpsMuzzlePoint.position;
+                muzzleForward = m_fpsMuzzlePoint.forward;
+            }
+            else
+            {
+                Vector3 localPos = m_fpsWeaponLocalOffset + Quaternion.Euler(m_fpsWeaponLocalEuler) * (m_fpsMuzzleLocalOffset * m_fpsWeaponScale);
+                muzzleWorld = transform.TransformPoint(localPos);
+            }
+
+            Gizmos.color = new Color(1.0f, 0.28f, 0.28f, 0.95f);
+            Gizmos.DrawWireSphere(muzzleWorld, 0.025f);
+            Gizmos.DrawLine(muzzleWorld, muzzleWorld + muzzleForward * 0.35f);
+        }
+#endif
     }
 }
